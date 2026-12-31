@@ -14,7 +14,6 @@ def _make_demo_frame(t: int, w: int = 640, h: int = 480) -> np.ndarray:
     cv2.circle(bg, (cx, cy), 40, (255, 100, 30), -1)
     cv2.rectangle(bg, (60, 80), (190, 210), (40, 200, 40), -1)
     cv2.rectangle(bg, (w - 200, h - 180), (w - 60, h - 60), (220, 50, 180), -1)
-    cv2.putText(bg, "OPENCV DEMO", (20, 44), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (245, 245, 245), 2, cv2.LINE_AA)
     return bg
 
 
@@ -40,6 +39,11 @@ def _run_loop(args, title: str, process_fn, key_fn=None):
     cap, static_img = _open_source(args)
     frame_idx = 0
     last_out = None
+    is_full = bool(getattr(args, "fullscreen", False))
+    if not args.headless:
+        cv2.namedWindow(title, cv2.WINDOW_NORMAL)
+        if is_full:
+            cv2.setWindowProperty(title, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
     try:
         while True:
             if static_img is not None:
@@ -65,6 +69,13 @@ def _run_loop(args, title: str, process_fn, key_fn=None):
                 key = cv2.waitKey(1 if static_img is None else 30) & 0xFF
                 if key in (ord("q"), 27):
                     break
+                if key == ord("f"):
+                    is_full = not is_full
+                    cv2.setWindowProperty(
+                        title,
+                        cv2.WND_PROP_FULLSCREEN,
+                        cv2.WINDOW_FULLSCREEN if is_full else cv2.WINDOW_NORMAL,
+                    )
                 if key == ord("s"):
                     cv2.imwrite(f"{title.lower().replace(' ', '_')}_{frame_idx}.png", out)
                 if key_fn is not None:
@@ -87,6 +98,7 @@ def _base_parser(desc: str):
     p.add_argument("--headless", action="store_true", help="Disable GUI window")
     p.add_argument("--max-frames", type=int, default=0, help="Stop after N frames (0=unlimited)")
     p.add_argument("--save-frame", type=str, default=None, help="Save final frame to PNG")
+    p.add_argument("--fullscreen", action="store_true", help="Open display window in fullscreen")
     return p
 
 

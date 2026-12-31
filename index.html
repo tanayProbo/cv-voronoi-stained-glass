@@ -2,622 +2,345 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CV Voronoi Stained Glass — CV-50 Studio</title>
-<meta name="description" content="Real-time Voronoi stained-glass mosaic with dark leaded borders." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23f472b6' stroke-width='3' stroke-opacity='0.65'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23f472b6' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f472b6'/%3E%3C/svg%3E" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>cv-voronoi-stained-glass</title>
+<meta name="description" content="Voronoi tessellation mosaic sampling live colors with dark borders." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0d0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23ededef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%2330d158'/%3E%3C/svg%3E" />
 <style>
   :root {
-    --bg: #050811;
-    --surface: rgba(13, 19, 32, 0.86);
-    --surface-solid: #0d1320;
-    --surface-2: rgba(21, 30, 49, 0.9);
-    --border: rgba(148, 163, 184, 0.16);
-    --border-strong: rgba(148, 163, 184, 0.3);
-    --text: #eef4fc;
-    --muted: #8ea1bd;
-    --accent: #f472b6;
-    --accent-glow: rgba(244,114,182,0.18);
-    --ok: #22c55e;
-    --danger: #ef4444;
-    --radius: 14px;
+    --chrome: rgba(12, 12, 14, 0.78);
+    --chrome-hover: rgba(34, 34, 38, 0.92);
+    --line: rgba(255, 255, 255, 0.12);
+    --line-strong: rgba(255, 255, 255, 0.24);
+    --ink: #ededef;
+    --dim: #8e8e93;
+    --live: #30d158;
+    --rec: #ff453a;
+    --mono: "SF Mono", "Cascadia Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
-    background:
-      radial-gradient(900px 460px at 18% -6%, var(--accent-glow), transparent 65%),
-      radial-gradient(760px 420px at 88% 0%, rgba(129, 140, 248, 0.12), transparent 60%),
-      var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-  header.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    padding: 12px 20px;
-    background: rgba(6, 10, 19, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-  }
-  .brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    flex-shrink: 0;
-    background: linear-gradient(135deg, var(--accent-glow), rgba(15, 23, 42, 0.9));
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 0 22px var(--accent-glow);
-  }
-  .brand-mark svg { width: 20px; height: 20px; stroke: var(--accent); }
-  .title-wrap { min-width: 0; }
-  .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .title-wrap h1 {
+  html, body {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-  .cat-pill {
-    font-size: 0.68rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 2px 8px;
-    border-radius: 999px;
-    color: var(--accent);
-    background: var(--accent-glow);
-    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  }
-  .title-wrap p {
-    margin: 2px 0 0;
-    font-size: 0.8rem;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  select.app-switcher {
-    appearance: none;
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 7px 30px 7px 10px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    max-width: 220px;
-    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-    background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-  }
-  select.app-switcher:hover { border-color: var(--border-strong); }
-  main.studio {
-    flex: 1;
+    padding: 0;
     width: 100%;
-    max-width: 1260px;
-    margin: 0 auto;
-    padding: 18px 20px 26px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 316px;
-    gap: 18px;
-    align-items: start;
-  }
-  @media (max-width: 980px) {
-    main.studio { grid-template-columns: minmax(0, 1fr); padding: 14px; }
-  }
-  .viewport-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  #errBanner {
-    display: none;
-    padding: 9px 14px;
-    border-radius: 10px;
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.45);
-    color: #fecaca;
-    font-size: 0.83rem;
-  }
-  .stage-shell {
-    position: relative;
-    background: #03060c;
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    height: 100%;
     overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.03) inset;
-    user-select: none;
-    touch-action: none;
+    background: #000;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    -webkit-font-smoothing: antialiased;
   }
-  .stage-shell.drag-over {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-glow), 0 24px 60px rgba(0, 0, 0, 0.55);
-  }
-  .stage-shell::before, .stage-shell::after {
-    content: "";
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    pointer-events: none;
-    z-index: 6;
-    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-    border-style: solid;
-    border-width: 0;
-  }
-  .stage-shell::before { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
-  .stage-shell::after { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
   canvas#out {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
     background: #000;
     cursor: crosshair;
+    touch-action: none;
   }
-  .hud-top {
-    position: absolute;
-    top: 12px;
-    left: 14px;
-    right: 14px;
+  .hud-bar {
+    position: fixed;
+    z-index: 20;
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    pointer-events: none;
-    z-index: 8;
-    flex-wrap: wrap;
-  }
-  .hud-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .pill {
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: rgba(6, 10, 19, 0.74);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .pill.live {
-    color: #bbf7d0;
-    border-color: rgba(34, 197, 94, 0.55);
-    display: inline-flex;
     align-items: center;
     gap: 6px;
+    background: var(--chrome);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 6px;
+    transition: opacity 0.16s ease;
   }
-  .pill.live::before {
-    content: "";
+  #topLeft {
+    top: 12px;
+    left: 12px;
+    max-width: calc(100vw - 170px);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #topLeft::-webkit-scrollbar { display: none; }
+  #topRight {
+    top: 12px;
+    right: 12px;
+  }
+  #dock {
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  #dock::-webkit-scrollbar { display: none; }
+  body.ui-hidden #topLeft,
+  body.ui-hidden #dock {
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.ui-hidden #topRight {
+    opacity: 0.25;
+  }
+  body.ui-hidden #topRight:hover {
+    opacity: 1;
+  }
+  .dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 8px var(--ok);
+    background: var(--live);
+    flex-shrink: 0;
   }
-  .pill.rec {
-    color: #fecaca;
-    border-color: rgba(239, 68, 68, 0.7);
-    background: rgba(127, 29, 29, 0.65);
+  .dot.rec { background: var(--rec); }
+  .dot.paused { background: #ffd60a; }
+  .meta {
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+    padding: 0 4px;
+    white-space: nowrap;
   }
-  .pill.stat {
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  #statBadge { color: var(--ink); }
+  .dock-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+    margin: 0 2px;
+    flex-shrink: 0;
   }
-  #splitHandle {
-    display: none;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    background: #fff;
-    box-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
-    z-index: 9;
-    cursor: ew-resize;
-  }
-  #splitHandle::after {
-    content: "⇆";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: rgba(6, 10, 19, 0.9);
-    border: 2px solid var(--accent);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-size: 13px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-  }
-  .drop-overlay {
-    display: none;
-    position: absolute;
-    inset: 0;
-    z-index: 12;
-    background: rgba(5, 8, 17, 0.84);
-    backdrop-filter: blur(6px);
-    place-items: center;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--accent);
-    letter-spacing: 0.02em;
-  }
-  .stage-shell.drag-over .drop-overlay { display: grid; }
-  .action-bar {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 9px 11px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  button, label.btn, a.btn {
+  button, label.btn, a.btn, select.app-switcher {
     appearance: none;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    padding: 7px 12px;
-    border-radius: 9px;
-    font-size: 0.8rem;
-    font-weight: 550;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    padding: 5px 8px;
+    border-radius: 4px;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: transform 0.08s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
-    line-height: 1.1;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
-  button:hover, label.btn:hover, a.btn:hover {
-    background: rgba(33, 47, 74, 0.96);
-    border-color: var(--border-strong);
+  button:hover, label.btn:hover, a.btn:hover, select.app-switcher:hover {
+    background: var(--chrome-hover);
+    border-color: var(--line);
   }
-  button:active { transform: translateY(1px); }
-  button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #03111d;
-    font-weight: 700;
-  }
-  button.primary:hover { filter: brightness(1.08); }
-  button.active {
-    background: rgba(34, 197, 94, 0.2);
-    border-color: rgba(34, 197, 94, 0.7);
-    color: #bbf7d0;
+  button.active, button.primary {
+    background: var(--ink);
+    color: #0b0b0d;
+    border-color: var(--ink);
+    font-weight: 600;
   }
   button.recording {
-    background: rgba(239, 68, 68, 0.24);
-    border-color: rgba(239, 68, 68, 0.8);
-    color: #fecaca;
-    animation: pulseRec 1.2s ease-in-out infinite;
+    background: var(--rec);
+    color: #fff;
+    border-color: var(--rec);
+    font-weight: 600;
   }
-  @keyframes pulseRec {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-    50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  select.app-switcher {
+    border-color: var(--line);
+    background: rgba(24, 24, 27, 0.72);
+    padding-right: 18px;
+    max-width: 195px;
+    text-overflow: ellipsis;
   }
   input[type="file"] { display: none; }
-  aside.inspector {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-  }
-  .card {
-    background: var(--surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .card h2 {
-    margin: 0;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .source-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-  }
-  .source-grid .span-2 { grid-column: 1 / -1; }
-  .alg-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .alg-controls button { width: 100%; justify-content: space-between; }
   .ctrl-group {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 7px 10px;
-    border-radius: 9px;
-    background: rgba(6, 10, 19, 0.55);
-    border: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--muted);
+    gap: 6px;
+    color: var(--dim);
+    padding: 0 4px;
+    flex-shrink: 0;
   }
   .ctrl-group input[type="range"] {
-    flex: 1;
-    accent-color: var(--accent);
-    min-width: 80px;
+    width: 72px;
+    accent-color: #ededef;
     cursor: pointer;
+    margin: 0;
   }
   .range-val {
+    color: var(--ink);
     font-variant-numeric: tabular-nums;
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 0.74rem;
-    color: var(--accent);
-    min-width: 28px;
+    min-width: 22px;
     text-align: right;
   }
-  .muted-note { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
-  .cli-box {
-    margin: 0;
-    padding: 9px 10px;
-    border-radius: 9px;
-    background: #050912;
-    border: 1px solid var(--border);
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 0.71rem;
-    color: #cbd5e1;
-    white-space: pre-wrap;
-    word-break: break-all;
-    line-height: 1.45;
+  #splitHandle {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 15;
+    cursor: ew-resize;
   }
-  .shortcuts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 0.72rem;
-    color: var(--muted);
+  #splitHandle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 36px;
+    border-radius: 4px;
+    background: rgba(12, 12, 14, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.75);
   }
-  kbd {
-    padding: 2px 5px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 0.68rem;
+  #errBanner {
+    display: none;
+    position: fixed;
+    top: 52px;
+    left: 12px;
+    z-index: 25;
+    max-width: 360px;
+    padding: 7px 10px;
+    background: rgba(30, 12, 12, 0.92);
+    border: 1px solid rgba(255, 69, 58, 0.6);
+    border-radius: 6px;
+    color: #ffd2cf;
+    font-size: 11px;
+    line-height: 1.4;
   }
-  footer {
-    text-align: center;
-    padding: 12px 16px 22px;
-    color: var(--muted);
-    font-size: 0.78rem;
-    border-top: 1px solid rgba(148, 163, 184, 0.09);
+  #dropOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.72);
+    border: 2px dashed rgba(255, 255, 255, 0.45);
+    place-items: center;
+    font-size: 13px;
+    color: var(--ink);
+    letter-spacing: 0.04em;
   }
-  footer a { color: var(--accent); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  body.drag-over #dropOverlay { display: grid; }
+  @media (max-width: 720px) {
+    #msBadge, #resBadge { display: none; }
+    select.app-switcher { max-width: 135px; }
+  }
   
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-        <circle cx="12" cy="12" r="3"/>
-      </svg>
-    </div>
-    <div class="title-wrap">
-      <div class="title-row">
-        <h1>CV Voronoi Stained Glass</h1>
-        <span class="cat-pill">Comp. Photo &amp; Geometry</span>
-      </div>
-      <p>Real-time Voronoi stained-glass mosaic with dark leaded borders.</p>
-    </div>
-  </div>
-  <div class="nav-actions">
-    <select class="app-switcher" id="appSwitcher" aria-label="Explore all 50 CV apps">
-      <optgroup label="Optical Effects &amp; AR">
-<option value="cv-ascii-live-cam">Ascii Live Cam</option>
-<option value="cv-comic-toonifier">Comic Toonifier</option>
-<option value="cv-hologram-projector">Hologram Projector</option>
-<option value="cv-invisibility-cloak">Invisibility Cloak</option>
-<option value="cv-kaleidoscope-mirror">Kaleidoscope Mirror</option>
-<option value="cv-matrix-rain-vision">Matrix Rain Vision</option>
-<option value="cv-neon-edge-cyber">Neon Edge Cyber</option>
-<option value="cv-pixel-mosaic-retro">Pixel Mosaic Retro</option>
-<option value="cv-thermal-vision-sim">Thermal Vision Sim</option>
-<option value="cv-vaporwave-glitch">Vaporwave Glitch</option>
-</optgroup>
-<optgroup label="Motion &amp; Tracking">
-<option value="cv-bullet-time-echo">Bullet Time Echo</option>
-<option value="cv-frame-slit-scan">Frame Slit Scan</option>
-<option value="cv-laser-pointer-mouse">Laser Pointer Mouse</option>
-<option value="cv-motion-heatmap">Motion Heatmap</option>
-<option value="cv-object-speed-radar">Object Speed Radar</option>
-<option value="cv-optical-flow-field">Optical Flow Field</option>
-<option value="cv-pendulum-tracker">Pendulum Tracker</option>
-<option value="cv-people-line-counter">People Line Counter</option>
-<option value="cv-stroboscopic-motion">Stroboscopic Motion</option>
-<option value="cv-virtual-air-canvas">Virtual Air Canvas</option>
-</optgroup>
-<optgroup label="Games &amp; Gestures">
-<option value="cv-air-pong-arena">Air Pong Arena</option>
-<option value="cv-balance-maze-tilt">Balance Maze Tilt</option>
-<option value="cv-bubble-pop-ar">Bubble Pop Ar</option>
-<option value="cv-hand-rock-paper-scissors">Hand Rock Paper Scissors</option>
-<option value="cv-motion-drum-kit">Motion Drum Kit</option>
-<option value="cv-ninja-fruit-slice">Ninja Fruit Slice</option>
-<option value="cv-red-light-green-light">Red Light Green Light</option>
-<option value="cv-reflex-target-trainer">Reflex Target Trainer</option>
-<option value="cv-silhouette-tetris-dodge">Silhouette Tetris Dodge</option>
-<option value="cv-virtual-air-piano">Virtual Air Piano</option>
-</optgroup>
-<optgroup label="Analysis &amp; Utilities">
-<option value="cv-coin-object-counter">Coin Object Counter</option>
-<option value="cv-colorblind-simulator">Colorblind Simulator</option>
-<option value="cv-document-tilt-deskew">Document Tilt Deskew</option>
-<option value="cv-dominant-palette-live">Dominant Palette Live</option>
-<option value="cv-exposure-histogram-pro">Exposure Histogram Pro</option>
-<option value="cv-focus-peaking-meter">Focus Peaking Meter</option>
-<option value="cv-qr-barcode-hud">Qr Barcode Hud</option>
-<option value="cv-smart-crop-saliency">Smart Crop Saliency</option>
-<option value="cv-smart-doc-scanner">Smart Doc Scanner</option>
-<option value="cv-spot-the-difference">Spot The Difference</option>
-</optgroup>
-<optgroup label="Comp. Photo &amp; Geometry">
-<option value="cv-chroma-key-studio">Chroma Key Studio</option>
-<option value="cv-face-blur-privacy">Face Blur Privacy</option>
-<option value="cv-hdr-fusion-studio">Hdr Fusion Studio</option>
-<option value="cv-horizon-level-hud">Horizon Level Hud</option>
-<option value="cv-motion-timelapse-maker">Motion Timelapse Maker</option>
-<option value="cv-panorama-stitcher-cli">Panorama Stitcher Cli</option>
-<option value="cv-seam-retile-warp">Seam Retile Warp</option>
-<option value="cv-sketch-watercolor-lab">Sketch Watercolor Lab</option>
-<option value="cv-tilt-shift-miniature">Tilt Shift Miniature</option>
-<option value="cv-voronoi-stained-glass" selected>Voronoi Stained Glass</option>
-</optgroup>
+  <canvas id="out"></canvas>
+  <div id="splitHandle" title="Drag to compare raw and processed"></div>
+  <div id="dropOverlay">DROP IMAGE OR VIDEO</div>
+  <div id="errBanner" role="alert"></div>
+
+  <div class="hud-bar" id="topLeft">
+    <span class="dot" id="statusDot"></span>
+    <select class="app-switcher" id="appSwitcher" aria-label="Switch CV project">
+      <option value="cv-air-pong-arena">cv-air-pong-arena</option>
+<option value="cv-ascii-live-cam">cv-ascii-live-cam</option>
+<option value="cv-balance-maze-tilt">cv-balance-maze-tilt</option>
+<option value="cv-bubble-pop-ar">cv-bubble-pop-ar</option>
+<option value="cv-bullet-time-echo">cv-bullet-time-echo</option>
+<option value="cv-chroma-key-studio">cv-chroma-key-studio</option>
+<option value="cv-coin-object-counter">cv-coin-object-counter</option>
+<option value="cv-colorblind-simulator">cv-colorblind-simulator</option>
+<option value="cv-comic-toonifier">cv-comic-toonifier</option>
+<option value="cv-document-tilt-deskew">cv-document-tilt-deskew</option>
+<option value="cv-dominant-palette-live">cv-dominant-palette-live</option>
+<option value="cv-exposure-histogram-pro">cv-exposure-histogram-pro</option>
+<option value="cv-face-blur-privacy">cv-face-blur-privacy</option>
+<option value="cv-focus-peaking-meter">cv-focus-peaking-meter</option>
+<option value="cv-frame-slit-scan">cv-frame-slit-scan</option>
+<option value="cv-hand-rock-paper-scissors">cv-hand-rock-paper-scissors</option>
+<option value="cv-hdr-fusion-studio">cv-hdr-fusion-studio</option>
+<option value="cv-hologram-projector">cv-hologram-projector</option>
+<option value="cv-horizon-level-hud">cv-horizon-level-hud</option>
+<option value="cv-invisibility-cloak">cv-invisibility-cloak</option>
+<option value="cv-kaleidoscope-mirror">cv-kaleidoscope-mirror</option>
+<option value="cv-laser-pointer-mouse">cv-laser-pointer-mouse</option>
+<option value="cv-matrix-rain-vision">cv-matrix-rain-vision</option>
+<option value="cv-motion-drum-kit">cv-motion-drum-kit</option>
+<option value="cv-motion-heatmap">cv-motion-heatmap</option>
+<option value="cv-motion-timelapse-maker">cv-motion-timelapse-maker</option>
+<option value="cv-neon-edge-cyber">cv-neon-edge-cyber</option>
+<option value="cv-ninja-fruit-slice">cv-ninja-fruit-slice</option>
+<option value="cv-object-speed-radar">cv-object-speed-radar</option>
+<option value="cv-optical-flow-field">cv-optical-flow-field</option>
+<option value="cv-panorama-stitcher-cli">cv-panorama-stitcher-cli</option>
+<option value="cv-pendulum-tracker">cv-pendulum-tracker</option>
+<option value="cv-people-line-counter">cv-people-line-counter</option>
+<option value="cv-pixel-mosaic-retro">cv-pixel-mosaic-retro</option>
+<option value="cv-qr-barcode-hud">cv-qr-barcode-hud</option>
+<option value="cv-red-light-green-light">cv-red-light-green-light</option>
+<option value="cv-reflex-target-trainer">cv-reflex-target-trainer</option>
+<option value="cv-seam-retile-warp">cv-seam-retile-warp</option>
+<option value="cv-silhouette-tetris-dodge">cv-silhouette-tetris-dodge</option>
+<option value="cv-sketch-watercolor-lab">cv-sketch-watercolor-lab</option>
+<option value="cv-smart-crop-saliency">cv-smart-crop-saliency</option>
+<option value="cv-smart-doc-scanner">cv-smart-doc-scanner</option>
+<option value="cv-spot-the-difference">cv-spot-the-difference</option>
+<option value="cv-stroboscopic-motion">cv-stroboscopic-motion</option>
+<option value="cv-thermal-vision-sim">cv-thermal-vision-sim</option>
+<option value="cv-tilt-shift-miniature">cv-tilt-shift-miniature</option>
+<option value="cv-vaporwave-glitch">cv-vaporwave-glitch</option>
+<option value="cv-virtual-air-canvas">cv-virtual-air-canvas</option>
+<option value="cv-virtual-air-piano">cv-virtual-air-piano</option>
+<option value="cv-voronoi-stained-glass" selected>cv-voronoi-stained-glass</option>
     </select>
-    <a class="btn" href="https://github.com/tanayProbo/cv-voronoi-stained-glass" target="_blank" rel="noopener">GitHub Source</a>
+    <span class="meta" id="modeBadge">TEST</span>
+    <span class="meta" id="fpsBadge">0fps</span>
+    <span class="meta" id="msBadge">0.0ms</span>
+    <span class="meta" id="resBadge">0x0</span>
+    <span class="dock-sep"></span>
+    <span class="meta" id="statBadge">ready</span>
   </div>
-</header>
 
-<main class="studio">
-  <section class="viewport-col">
-    <div id="errBanner" role="alert"></div>
-    <div class="stage-shell" id="stageShell">
-      <div class="hud-top">
-        <div class="hud-group">
-          <span class="pill live" id="modeBadge">DEMO</span>
-          <span class="pill" id="fpsBadge">0 FPS</span>
-          <span class="pill" id="msBadge">0.0 ms</span>
-          <span class="pill" id="resBadge">640×480</span>
-        </div>
-        <div class="hud-group">
-          <span class="pill stat" id="statBadge">Ready</span>
-        </div>
-      </div>
-      <div id="splitHandle" title="Drag to compare Raw vs Processed"></div>
-      <div class="drop-overlay">Drop an image or video file to load</div>
-      <canvas id="out" width="640" height="480"></canvas>
-    </div>
+  <div class="hud-bar" id="topRight">
+    <button id="btnHideUi" title="Toggle HUD (H)">UI [H]</button>
+    <a class="btn" href="https://github.com/tanayProbo/cv-voronoi-stained-glass" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
 
-    <div class="action-bar">
-      <div class="btn-row">
-        <button id="btnPause">Pause</button>
-        <button id="btnSplitWipe">A/B Split</button>
-        <button id="btnCompare">Hold Original</button>
-      </div>
-      <div class="btn-row">
-        <button id="btnSnap">Snapshot PNG</button>
-        <button id="btnRecord">Record WebM</button>
-        <button id="btnFull">Fullscreen</button>
-      </div>
-    </div>
-    <video id="vid" playsinline muted autoplay loop style="display:none"></video>
-  </section>
+  <div class="hud-bar" id="dock">
+    <button id="btnWebcam">Camera</button>
+    <button id="btnFlipCam" title="Switch front/rear camera">Flip</button>
+    <button id="btnMirror">Mirror</button>
+    <button class="active" id="btnDemo">Test</button>
+    <label class="btn" for="fileInput">File</label>
+    <input id="fileInput" type="file" accept="image/*,video/*" />
+    <span class="dock-sep"></span>
+    <span class="ctrl-group">cells <input id="rngN" type="range" min="40" max="200" step="20" value="100" /></span>
+    <span class="dock-sep"></span>
+    <button id="btnSplitWipe" title="A/B split comparison">A/B</button>
+    <button id="btnCompare" title="Hold Space for raw input">Raw</button>
+    <button id="btnPause" title="Pause (P)">Pause</button>
+    <button id="btnSnap" title="Save PNG (S)">PNG</button>
+    <button id="btnRecord" title="Record WebM video">Rec</button>
+    <button id="btnFull" title="Fullscreen (F)">Full</button>
+  </div>
 
-  <aside class="inspector">
-    <div class="card">
-      <h2>Input Source</h2>
-      <div class="source-grid">
-        <button class="primary" id="btnWebcam">Use Webcam</button>
-        <button class="active" id="btnDemo">Demo Scene</button>
-        <label class="btn span-2" for="fileInput">Upload Image / Video</label>
-        <input id="fileInput" type="file" accept="image/*,video/*" />
-        <button id="btnMirror">Mirror: ON</button>
-        <button id="btnFlipCam">Flip Cam</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Algorithm Controls</h2>
-      <div class="alg-controls">
-        <span class="ctrl-group">Cells <input id="rngN" type="range" min="40" max="200" step="20" value="100" /></span>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Python + OpenCV CLI</h2>
-      <span class="muted-note">Real-time Voronoi stained-glass mosaic with borders. Run locally with webcam, video, or <code>--demo</code> mode:</span>
-      <pre class="cli-box" id="cliCmd">git clone https://github.com/tanayProbo/cv-voronoi-stained-glass.git &amp;&amp; cd cv-voronoi-stained-glass &amp;&amp; pip install -r requirements.txt &amp;&amp; python main.py</pre>
-      <button id="btnCopyCli">Copy CLI Commands</button>
-    </div>
-
-    <div class="card">
-      <h2>Shortcuts</h2>
-      <div class="shortcuts">
-        <span><kbd>Space</kbd> Compare</span>
-        <span><kbd>P</kbd> Pause</span>
-        <span><kbd>M</kbd> Mirror</span>
-        <span><kbd>S</kbd> Snapshot</span>
-        <span><kbd>F</kbd> Fullscreen</span>
-      </div>
-    </div>
-  </aside>
-</main>
-
-<footer>
-  CV-50 Open-Source Studio · <a href="https://github.com/tanayProbo/cv-voronoi-stained-glass" target="_blank" rel="noopener">tanayProbo/cv-voronoi-stained-glass</a>
-  · Python + OpenCV + Zero-Dependency WebCV · MIT License
-</footer>
+  <video id="vid" playsinline muted autoplay loop style="display:none"></video>
 
 <script>
 (() => {
-  const W = 640, H = 480;
   const IS_QR_DEMO = false;
+  let GW = 160, GH = 120, W = 640, H = 480;
+
   const outCanvas = document.getElementById('out');
   const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
   const srcCanvas = document.createElement('canvas');
-  srcCanvas.width = W; srcCanvas.height = H;
   const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
   const procCanvas = document.createElement('canvas');
-  procCanvas.width = W; procCanvas.height = H;
   const pctx = procCanvas.getContext('2d', { willReadFrequently: true });
   const work = document.createElement('canvas');
-  work.width = 160; work.height = 120;
   const wctx = work.getContext('2d', { willReadFrequently: true });
 
-  const stageShell = document.getElementById('stageShell');
+  const statusDot = document.getElementById('statusDot');
   const splitHandle = document.getElementById('splitHandle');
   const vid = document.getElementById('vid');
   const modeBadge = document.getElementById('modeBadge');
@@ -636,8 +359,7 @@
   const btnSnap = document.getElementById('btnSnap');
   const btnRecord = document.getElementById('btnRecord');
   const btnFull = document.getElementById('btnFull');
-  const btnCopyCli = document.getElementById('btnCopyCli');
-  const cliCmd = document.getElementById('cliCmd');
+  const btnHideUi = document.getElementById('btnHideUi');
   const fileInput = document.getElementById('fileInput');
   const appSwitcher = document.getElementById('appSwitcher');
 
@@ -659,13 +381,42 @@
   let audioCtx = null;
   let recorder = null;
   let recordedChunks = [];
+  let resizeTimer = null;
   const resetCallbacks = [];
 
-  // Shared mouse/touch pointer state mapped into 640x480 canvas coordinates
-  const pointer = { x: W / 2, y: H / 2, px: W / 2, py: H / 2, vx: 0, vy: 0, down: false, active: false };
+  const pointer = { x: 320, y: 240, px: 320, py: 240, vx: 0, vy: 0, down: false, active: false };
 
   function onSourceReset(fn) { if (typeof fn === 'function') resetCallbacks.push(fn); }
   function triggerReset() { resetCallbacks.forEach(fn => { try { fn(); } catch (_) {} }); }
+
+  function computeBufferSize() {
+    const vw = Math.max(320, window.innerWidth || 1280);
+    const vh = Math.max(240, window.innerHeight || 720);
+    const aspect = vw / vh;
+    const targetArea = 19200; // ~160x120 equivalent pixel budget at any aspect ratio
+    let gw = Math.round(Math.sqrt(targetArea * aspect));
+    let gh = Math.round(gw / aspect);
+    gw = Math.max(80, Math.min(240, gw));
+    gh = Math.max(80, Math.min(240, gh));
+    gw -= gw % 2;
+    gh -= gh % 2;
+    GW = gw; GH = gh;
+    W = GW * 4; H = GH * 4;
+    outCanvas.width = W; outCanvas.height = H;
+    srcCanvas.width = W; srcCanvas.height = H;
+    procCanvas.width = W; procCanvas.height = H;
+    work.width = GW; work.height = GH;
+    pointer.x = W / 2; pointer.y = H / 2;
+    pointer.px = W / 2; pointer.py = H / 2;
+    resBadge.textContent = W + 'x' + H;
+    triggerReset();
+  }
+  computeBufferSize();
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(computeBufferSize, 120);
+  });
+
   function setStat(text) { statBadge.textContent = text; }
   function showErr(msg) {
     if (!msg) { errBanner.style.display = 'none'; errBanner.textContent = ''; return; }
@@ -673,12 +424,11 @@
     errBanner.style.display = 'block';
   }
   function updateMirrorUI() {
-    btnMirror.textContent = 'Mirror: ' + (mirror ? 'ON' : 'OFF');
     btnMirror.classList.toggle('active', mirror);
+    btnMirror.textContent = mirror ? 'Mirror' : 'Unmirror';
   }
   updateMirrorUI();
 
-  // Auto-attach live value badges to all range sliders
   document.querySelectorAll('.ctrl-group input[type="range"]').forEach(rng => {
     const val = document.createElement('span');
     val.className = 'range-val';
@@ -695,20 +445,11 @@
   });
 
   function revokeMediaUrl() {
-    if (mediaObjectUrl) {
-      URL.revokeObjectURL(mediaObjectUrl);
-      mediaObjectUrl = null;
-    }
+    if (mediaObjectUrl) { URL.revokeObjectURL(mediaObjectUrl); mediaObjectUrl = null; }
   }
   function stopWebcam() {
-    if (stream) {
-      stream.getTracks().forEach(t => t.stop());
-      stream = null;
-    }
-    if (sourceMode === 'video') {
-      vid.pause();
-      vid.removeAttribute('src');
-    }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (sourceMode === 'video') { vid.pause(); vid.removeAttribute('src'); }
   }
   function beep(freq, dur = 0.14, type = 'triangle', gainVal = 0.12) {
     try {
@@ -716,8 +457,7 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
+      osc.type = type; osc.frequency.value = freq;
       g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
       osc.connect(g); g.connect(audioCtx.destination);
@@ -728,26 +468,32 @@
   async function startWebcam() {
     showErr('');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showErr('Webcam API is unavailable in this browser/context. Use Demo Scene or Upload Image/Video.');
+      showErr('Webcam API unavailable in this context. Use Test or File.');
       return;
     }
     try {
-      stopWebcam();
-      revokeMediaUrl();
+      stopWebcam(); revokeMediaUrl();
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: W }, height: { ideal: H }, facingMode },
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode },
         audio: false
       });
       vid.srcObject = stream;
       await vid.play();
       sourceMode = 'webcam';
-      modeBadge.textContent = 'WEBCAM';
+      modeBadge.textContent = 'CAM';
       btnWebcam.classList.add('active');
       btnDemo.classList.remove('active');
       triggerReset();
     } catch (e) {
-      showErr('Webcam access denied or unavailable: ' + (e && e.message ? e.message : e));
+      showErr('Camera unavailable: ' + (e && e.message ? e.message : e));
     }
+  }
+
+  // Auto-start camera if permission was already granted on this origin
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'camera' }).then(st => {
+      if (st.state === 'granted') startWebcam();
+    }).catch(() => {});
   }
 
   btnWebcam.addEventListener('click', startWebcam);
@@ -763,13 +509,10 @@
     updateMirrorUI();
     triggerReset();
   });
-
   btnDemo.addEventListener('click', () => {
-    stopWebcam();
-    revokeMediaUrl();
-    showErr('');
+    stopWebcam(); revokeMediaUrl(); showErr('');
     sourceMode = 'demo';
-    modeBadge.textContent = 'DEMO';
+    modeBadge.textContent = 'TEST';
     btnDemo.classList.add('active');
     btnWebcam.classList.remove('active');
     triggerReset();
@@ -779,43 +522,31 @@
     if (!f) return;
     showErr('');
     if (f.type.startsWith('video/')) {
-      stopWebcam();
-      revokeMediaUrl();
+      stopWebcam(); revokeMediaUrl();
       mediaObjectUrl = URL.createObjectURL(f);
-      vid.srcObject = null;
-      vid.src = mediaObjectUrl;
-      vid.muted = true;
-      vid.loop = true;
+      vid.srcObject = null; vid.src = mediaObjectUrl;
+      vid.muted = true; vid.loop = true;
       vid.play().then(() => {
-        sourceMode = 'video';
-        modeBadge.textContent = 'VIDEO';
-        btnDemo.classList.remove('active');
-        btnWebcam.classList.remove('active');
+        sourceMode = 'video'; modeBadge.textContent = 'VID';
+        btnDemo.classList.remove('active'); btnWebcam.classList.remove('active');
         triggerReset();
-      }).catch(e => showErr('Could not play video file: ' + (e && e.message ? e.message : e)));
+      }).catch(e => showErr('Video load failed: ' + (e && e.message ? e.message : e)));
       return;
     }
     if (!f.type.startsWith('image/')) {
-      showErr('Unsupported file type. Please upload an image or video.');
+      showErr('Unsupported file type.');
       return;
     }
     const url = URL.createObjectURL(f);
     const img = new Image();
     img.onload = () => {
-      stopWebcam();
-      revokeMediaUrl();
-      mediaObjectUrl = url;
-      uploadedImg = img;
-      sourceMode = 'image';
-      modeBadge.textContent = 'IMAGE';
-      btnDemo.classList.remove('active');
-      btnWebcam.classList.remove('active');
+      stopWebcam(); revokeMediaUrl();
+      mediaObjectUrl = url; uploadedImg = img;
+      sourceMode = 'image'; modeBadge.textContent = 'IMG';
+      btnDemo.classList.remove('active'); btnWebcam.classList.remove('active');
       triggerReset();
     };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      showErr('Could not decode selected image file.');
-    };
+    img.onerror = () => { URL.revokeObjectURL(url); showErr('Image decode failed.'); };
     img.src = url;
   }
 
@@ -823,26 +554,24 @@
     loadUploadedFile(ev.target.files && ev.target.files[0]);
     fileInput.value = '';
   });
-
-  ['dragenter', 'dragover'].forEach(evName => {
-    stageShell.addEventListener(evName, ev => { ev.preventDefault(); stageShell.classList.add('drag-over'); });
-  });
-  ['dragleave', 'drop'].forEach(evName => {
-    stageShell.addEventListener(evName, ev => { ev.preventDefault(); stageShell.classList.remove('drag-over'); });
-  });
-  stageShell.addEventListener('drop', ev => {
+  ['dragenter', 'dragover'].forEach(n => window.addEventListener(n, ev => { ev.preventDefault(); document.body.classList.add('drag-over'); }));
+  ['dragleave', 'drop'].forEach(n => window.addEventListener(n, ev => { ev.preventDefault(); if (n === 'drop' || ev.target === document.body) document.body.classList.remove('drag-over'); }));
+  window.addEventListener('drop', ev => {
+    document.body.classList.remove('drag-over');
     const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (f) loadUploadedFile(f);
   });
 
   function setPaused(p) {
     paused = p;
-    btnPause.textContent = paused ? 'Resume' : 'Pause';
     btnPause.classList.toggle('active', paused);
-    if (paused) modeBadge.textContent = 'PAUSED';
-    else modeBadge.textContent = sourceMode.toUpperCase();
+    btnPause.textContent = paused ? 'Play' : 'Pause';
+    statusDot.classList.toggle('paused', paused);
+    modeBadge.textContent = paused ? 'PAUSE' : (sourceMode === 'demo' ? 'TEST' : sourceMode === 'webcam' ? 'CAM' : sourceMode.slice(0, 3).toUpperCase());
   }
   btnPause.addEventListener('click', () => setPaused(!paused));
+
+  btnHideUi.addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
 
   btnSplitWipe.addEventListener('click', () => {
     splitWipe = !splitWipe;
@@ -865,12 +594,9 @@
   btnSnap.addEventListener('click', takeSnapshot);
 
   btnRecord.addEventListener('click', () => {
-    if (recorder && recorder.state === 'recording') {
-      recorder.stop();
-      return;
-    }
+    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
     if (typeof MediaRecorder === 'undefined' || !outCanvas.captureStream) {
-      showErr('Canvas WebM recording is not supported in this browser.');
+      showErr('WebM recording unsupported in this browser.');
       return;
     }
     try {
@@ -884,51 +610,33 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.download = 'cv-voronoi-stained-glass-' + frameIdx + '.webm';
-        a.href = url;
-        a.click();
+        a.href = url; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        btnRecord.textContent = 'Record WebM';
+        btnRecord.textContent = 'Rec';
         btnRecord.classList.remove('recording');
-        modeBadge.textContent = paused ? 'PAUSED' : sourceMode.toUpperCase();
-        modeBadge.classList.remove('rec');
-        modeBadge.classList.add('live');
+        statusDot.classList.remove('rec');
       };
       recorder.start();
-      btnRecord.textContent = 'Stop Rec';
+      btnRecord.textContent = 'Stop';
       btnRecord.classList.add('recording');
-      modeBadge.textContent = 'REC';
-      modeBadge.classList.add('rec');
-      modeBadge.classList.remove('live');
+      statusDot.classList.add('rec');
     } catch (e) {
-      showErr('Could not start recording: ' + (e && e.message ? e.message : e));
+      showErr('Recording failed: ' + (e && e.message ? e.message : e));
     }
   });
 
   function toggleFullscreen() {
-    if (!document.fullscreenElement) stageShell.requestFullscreen && stageShell.requestFullscreen().catch(() => {});
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen && document.exitFullscreen().catch(() => {});
   }
   btnFull.addEventListener('click', toggleFullscreen);
 
-  btnCopyCli.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(cliCmd.textContent);
-      btnCopyCli.textContent = 'Copied!';
-      setTimeout(() => { btnCopyCli.textContent = 'Copy CLI Commands'; }, 1500);
-    } catch (_) {
-      showErr('Copy failed — select and copy manually from the CLI box.');
-    }
-  });
-
-  // Split handle & canvas pointer tracking
   function updatePointer(ev) {
-    const rect = outCanvas.getBoundingClientRect();
-    const nx = clamp((ev.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
-    const ny = clamp((ev.clientY - rect.top) / Math.max(1, rect.height), 0, 1);
+    const nx = clamp(ev.clientX / Math.max(1, window.innerWidth), 0, 1);
+    const ny = clamp(ev.clientY / Math.max(1, window.innerHeight), 0, 1);
     pointer.px = pointer.x; pointer.py = pointer.y;
     pointer.x = nx * W; pointer.y = ny * H;
-    pointer.vx = pointer.x - pointer.px;
-    pointer.vy = pointer.y - pointer.py;
+    pointer.vx = pointer.x - pointer.px; pointer.vy = pointer.y - pointer.py;
     pointer.active = true;
     return nx;
   }
@@ -937,63 +645,55 @@
     splitHandle.setPointerCapture && splitHandle.setPointerCapture(ev.pointerId);
     ev.stopPropagation();
   });
-  stageShell.addEventListener('pointermove', ev => {
+  window.addEventListener('pointermove', ev => {
     const nx = updatePointer(ev);
     if (draggingSplit && splitWipe) {
       splitRatio = clamp(nx, 0.04, 0.96);
       splitHandle.style.left = (splitRatio * 100) + '%';
     }
   });
-  stageShell.addEventListener('pointerdown', ev => {
-    if (ev.target === outCanvas) {
-      updatePointer(ev);
-      pointer.down = true;
-    }
-  });
-  ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => {
-    draggingSplit = false;
-    pointer.down = false;
-  }));
+  outCanvas.addEventListener('pointerdown', ev => { updatePointer(ev); pointer.down = true; });
+  ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { draggingSplit = false; pointer.down = false; }));
   outCanvas.addEventListener('pointerleave', () => { pointer.active = false; pointer.down = false; });
 
   window.addEventListener('keydown', ev => {
     if (ev.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
     if (ev.code === 'Space') { ev.preventDefault(); startCompare(); }
+    else if (ev.key === 'h' || ev.key === 'H') document.body.classList.toggle('ui-hidden');
     else if (ev.key === 'p' || ev.key === 'P') setPaused(!paused);
     else if (ev.key === 'm' || ev.key === 'M') { mirror = !mirror; updateMirrorUI(); triggerReset(); }
     else if (ev.key === 's' || ev.key === 'S') takeSnapshot();
     else if (ev.key === 'f' || ev.key === 'F') toggleFullscreen();
   });
-  window.addEventListener('keyup', ev => {
-    if (ev.code === 'Space') endCompare();
-  });
+  window.addEventListener('keyup', ev => { if (ev.code === 'Space') endCompare(); });
 
-  function drawCover(videoEl, cctx, doMirror) {
-    const vw = videoEl.videoWidth || W, vh = videoEl.videoHeight || H;
-    const scale = Math.max(W / vw, H / vh);
+  function drawCover(mediaEl, iw, ih, cctx, doMirror) {
+    const scale = Math.max(W / iw, H / ih);
     const sw = W / scale, sh = H / scale;
-    const sx = (vw - sw) * 0.5, sy = (vh - sh) * 0.5;
+    const sx = (iw - sw) * 0.5, sy = (ih - sh) * 0.5;
     cctx.save();
     if (doMirror) { cctx.translate(W, 0); cctx.scale(-1, 1); }
-    cctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, W, H);
+    cctx.drawImage(mediaEl, sx, sy, sw, sh, 0, 0, W, H);
     cctx.restore();
   }
 
   function drawSyntheticQr(t) {
-    const cx = W * 0.5 + Math.sin(t * 0.025) * 38;
-    const cy = H * 0.5 + Math.cos(t * 0.02) * 20;
-    const sz = 196, x0 = cx - sz / 2, y0 = cy - sz / 2;
-    sctx.fillStyle = '#f8fafc';
-    sctx.fillRect(x0 - 16, y0 - 16, sz + 32, sz + 32);
+    const cx = W * 0.5 + Math.sin(t * 0.022) * (W * 0.06);
+    const cy = H * 0.5 + Math.cos(t * 0.018) * (H * 0.04);
+    const sz = Math.min(W, H) * 0.42;
+    const x0 = cx - sz / 2, y0 = cy - sz / 2;
+    sctx.fillStyle = '#f5f5f7';
+    sctx.fillRect(x0 - 14, y0 - 14, sz + 28, sz + 28);
+    const fsz = sz * 0.265;
     const drawFinder = (fx, fy) => {
-      sctx.fillStyle = '#0f172a'; sctx.fillRect(fx, fy, 52, 52);
-      sctx.fillStyle = '#f8fafc'; sctx.fillRect(fx + 8, fy + 8, 36, 36);
-      sctx.fillStyle = '#0f172a'; sctx.fillRect(fx + 16, fy + 16, 20, 20);
+      sctx.fillStyle = '#09090b'; sctx.fillRect(fx, fy, fsz, fsz);
+      sctx.fillStyle = '#f5f5f7'; sctx.fillRect(fx + fsz * 0.16, fy + fsz * 0.16, fsz * 0.68, fsz * 0.68);
+      sctx.fillStyle = '#09090b'; sctx.fillRect(fx + fsz * 0.32, fy + fsz * 0.32, fsz * 0.36, fsz * 0.36);
     };
     drawFinder(x0, y0);
-    drawFinder(x0 + sz - 52, y0);
-    drawFinder(x0, y0 + sz - 52);
-    sctx.fillStyle = '#0f172a';
+    drawFinder(x0 + sz - fsz, y0);
+    drawFinder(x0, y0 + sz - fsz);
+    sctx.fillStyle = '#09090b';
     const cells = 11, cs = sz / cells;
     for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
       if ((r < 4 && c < 4) || (r < 4 && c >= cells - 4) || (r >= cells - 4 && c < 4)) continue;
@@ -1003,80 +703,74 @@
 
   function drawDemoFrame(t) {
     const g = sctx.createLinearGradient(0, 0, W, H);
-    const s1 = Math.sin(t * 0.025) * 22;
-    g.addColorStop(0, `rgb(${Math.round(30 + s1)}, ${Math.round(52 - s1 * 0.5)}, 118)`);
-    g.addColorStop(0.5, `rgb(24, ${Math.round(86 + Math.cos(t * 0.02) * 26)}, ${Math.round(122 + Math.sin(t * 0.03) * 22)})`);
-    g.addColorStop(1, `rgb(${Math.round(98 + Math.sin(t * 0.03) * 32)}, 38, 86)`);
+    const s = Math.sin(t * 0.02) * 14;
+    g.addColorStop(0, `rgb(${Math.round(24 + s)}, ${Math.round(28 + s * 0.4)}, 38)`);
+    g.addColorStop(0.55, `rgb(18, ${Math.round(34 + Math.cos(t * 0.018) * 12)}, ${Math.round(48 + Math.sin(t * 0.024) * 14)})`);
+    g.addColorStop(1, `rgb(${Math.round(44 + Math.sin(t * 0.025) * 12)}, 24, 34)`);
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, W, H);
 
-    if (IS_QR_DEMO) {
-      drawSyntheticQr(t);
-      sctx.fillStyle = 'rgba(255,255,255,0.92)';
-      sctx.font = 'bold 20px ui-sans-serif, system-ui, sans-serif';
-      sctx.fillText('QR DEMO TARGET', 22, 38);
-      return;
-    }
+    // Subtle calibration grid
+    sctx.strokeStyle = 'rgba(255,255,255,0.045)';
+    sctx.lineWidth = 1;
+    const step = Math.round(Math.min(W, H) / 8);
+    for (let x = step; x < W; x += step) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, H); sctx.stroke(); }
+    for (let y = step; y < H; y += step) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(W, y); sctx.stroke(); }
 
-    // Subtle tilted document card for geometry/deskew/scanner demos
+    if (IS_QR_DEMO) { drawSyntheticQr(t); return; }
+
+    // Document card for scanner/deskew
+    const cardW = Math.min(W, H) * 0.28, cardH = cardW * 1.24;
     sctx.save();
-    sctx.translate(W * 0.24, H * 0.34);
-    sctx.rotate(Math.sin(t * 0.015) * 0.14);
-    sctx.fillStyle = '#edf2f9';
-    sctx.fillRect(-75, -92, 150, 184);
-    sctx.fillStyle = '#1e293b';
-    for (let i = 0; i < 6; i++) sctx.fillRect(-55, -62 + i * 22, 110 - (i % 2) * 24, 6);
+    sctx.translate(W * 0.24, H * 0.36);
+    sctx.rotate(Math.sin(t * 0.014) * 0.14);
+    sctx.fillStyle = '#e5e7eb';
+    sctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+    sctx.fillStyle = '#18181b';
+    for (let i = 0; i < 6; i++) sctx.fillRect(-cardW * 0.36, -cardH * 0.34 + i * cardH * 0.12, cardW * (0.72 - (i % 2) * 0.18), 5);
     sctx.restore();
 
-    // Chroma / cloak swatches
+    // Chroma / cloak color patches
+    const sq = Math.min(W, H) * 0.24;
     sctx.fillStyle = '#22c55e';
-    sctx.fillRect(42, H - 170, 128, 128);
-    sctx.fillStyle = '#d946ef';
-    sctx.fillRect(W - 190, H - 165, 130, 115);
+    sctx.fillRect(W * 0.06, H * 0.64, sq, sq);
+    sctx.fillStyle = '#c026d3';
+    sctx.fillRect(W * 0.72, H * 0.64, sq, sq * 0.9);
 
-    // Moving high-contrast orb for tracking/games/motion demos
-    const cx = W * 0.52 + Math.sin(t * 0.055) * 182;
-    const cy = H * 0.48 + Math.cos(t * 0.042) * 114;
-    sctx.beginPath(); sctx.arc(cx, cy, 52, 0, Math.PI * 2); sctx.fillStyle = '#facc15'; sctx.fill();
-    sctx.beginPath(); sctx.arc(cx, cy, 29, 0, Math.PI * 2); sctx.fillStyle = '#38bdf8'; sctx.fill();
-    sctx.beginPath(); sctx.arc(cx, cy, 11, 0, Math.PI * 2); sctx.fillStyle = '#ffffff'; sctx.fill();
+    // Primary moving tracking sphere
+    const rad = Math.min(W, H) * 0.105;
+    const cx = W * 0.52 + Math.sin(t * 0.05) * (W * 0.26);
+    const cy = H * 0.48 + Math.cos(t * 0.04) * (H * 0.22);
+    sctx.beginPath(); sctx.arc(cx, cy, rad, 0, Math.PI * 2); sctx.fillStyle = '#facc15'; sctx.fill();
+    sctx.beginPath(); sctx.arc(cx, cy, rad * 0.56, 0, Math.PI * 2); sctx.fillStyle = '#38bdf8'; sctx.fill();
+    sctx.beginPath(); sctx.arc(cx, cy, rad * 0.22, 0, Math.PI * 2); sctx.fillStyle = '#ffffff'; sctx.fill();
 
-    // Secondary circles for circle/coin detection
-    sctx.fillStyle = '#cbd5e1';
-    sctx.beginPath(); sctx.arc(W - 95, 95, 22, 0, Math.PI * 2); sctx.fill();
-    sctx.fillStyle = '#94a3b8';
-    sctx.beginPath(); sctx.arc(W - 155, 120, 32, 0, Math.PI * 2); sctx.fill();
+    // Circular calibration discs for circle detection
+    sctx.fillStyle = '#d4d4d8';
+    sctx.beginPath(); sctx.arc(W * 0.85, H * 0.22, rad * 0.42, 0, Math.PI * 2); sctx.fill();
+    sctx.fillStyle = '#a1a1aa';
+    sctx.beginPath(); sctx.arc(W * 0.76, H * 0.28, rad * 0.62, 0, Math.PI * 2); sctx.fill();
 
-    // Face silhouette oval for privacy blur demo
-    const fx = W * 0.5 + Math.sin(t * 0.02) * 35;
-    sctx.fillStyle = '#f1c27d';
-    sctx.beginPath(); sctx.ellipse(fx, 135, 42, 52, 0, 0, Math.PI * 2); sctx.fill();
-    sctx.fillStyle = '#1f2937';
-    sctx.beginPath(); sctx.arc(fx - 14, 125, 4.5, 0, Math.PI * 2); sctx.arc(fx + 14, 125, 4.5, 0, Math.PI * 2); sctx.fill();
-
-    sctx.fillStyle = 'rgba(255,255,255,0.92)';
-    sctx.font = 'bold 20px ui-sans-serif, system-ui, sans-serif';
-    sctx.fillText('CV-50 STUDIO DEMO', 22, 38);
+    // Skin-tone silhouette oval
+    const fx = W * 0.5 + Math.sin(t * 0.018) * (W * 0.06);
+    sctx.fillStyle = '#eab676';
+    sctx.beginPath(); sctx.ellipse(fx, H * 0.28, rad * 0.8, rad, 0, 0, Math.PI * 2); sctx.fill();
+    sctx.fillStyle = '#18181b';
+    sctx.beginPath(); sctx.arc(fx - rad * 0.26, H * 0.26, rad * 0.09, 0, Math.PI * 2); sctx.arc(fx + rad * 0.26, H * 0.26, rad * 0.09, 0, Math.PI * 2); sctx.fill();
   }
 
   function captureSource() {
-    if ((sourceMode === 'webcam' || sourceMode === 'video') && vid.readyState >= 2) {
-      drawCover(vid, sctx, sourceMode === 'webcam' ? mirror : mirror && false);
+    if (sourceMode === 'webcam' && vid.readyState >= 2) {
+      drawCover(vid, vid.videoWidth || W, vid.videoHeight || H, sctx, mirror);
+    } else if (sourceMode === 'video' && vid.readyState >= 2) {
+      drawCover(vid, vid.videoWidth || W, vid.videoHeight || H, sctx, false);
     } else if (sourceMode === 'image' && uploadedImg) {
-      sctx.fillStyle = '#000';
-      sctx.fillRect(0, 0, W, H);
-      const scale = Math.min(W / uploadedImg.width, H / uploadedImg.height);
-      const dw = uploadedImg.width * scale, dh = uploadedImg.height * scale;
-      sctx.save();
-      if (mirror && false) { sctx.translate(W, 0); sctx.scale(-1, 1); }
-      sctx.drawImage(uploadedImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      sctx.restore();
+      drawCover(uploadedImg, uploadedImg.width, uploadedImg.height, sctx, false);
     } else {
       drawDemoFrame(frameIdx);
     }
   }
 
-  // Common helpers available to project algorithms
   function rgbToHsv(r, g, b) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
@@ -1121,50 +815,45 @@
 
   
 const rngN = document.getElementById('rngN');
-let curN = 0, map = null, edges = null, pts = null;
+let curN = 0, curGW = 0, curGH = 0, map = null, edges = null, pts = null;
+const vc = document.createElement('canvas');
+const vctx = vc.getContext('2d');
 function buildVoronoi(n) {
-  pts = [];
-  for (let i = 0; i < n; i++) {
-    pts.push([Math.floor(Math.random() * W), Math.floor(Math.random() * H)]);
-  }
-  const gw = 160, gh = 120;
-  map = new Uint16Array(gw * gh);
-  edges = new Uint8Array(gw * gh);
-  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+  curN = n; curGW = GW; curGH = GH;
+  vc.width = GW; vc.height = GH;
+  pts = Array.from({ length: n }, () => [Math.floor(Math.random() * W), Math.floor(Math.random() * H)]);
+  map = new Uint16Array(GW * GH);
+  edges = new Uint8Array(GW * GH);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
     const px = x * 4, py = y * 4;
     let bi = 0, bd = 1e9;
     for (let i = 0; i < n; i++) {
       const dx = px - pts[i][0], dy = py - pts[i][1], dist = dx*dx + dy*dy;
       if (dist < bd) { bd = dist; bi = i; }
     }
-    map[y*gw+x] = bi;
+    map[y*GW+x] = bi;
   }
-  for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) {
-    const i = y*gw+x;
-    if (map[i] !== map[i-1] || map[i] !== map[i-gw]) edges[i] = 1;
+  for (let y = 1; y < GH; y++) for (let x = 1; x < GW; x++) {
+    const i = y*GW+x;
+    if (map[i] !== map[i-1] || map[i] !== map[i-GW]) edges[i] = 1;
   }
-  curN = n;
 }
-const vc = document.createElement('canvas'); vc.width = 160; vc.height = 120;
-const vctx = vc.getContext('2d');
 function processFrame(sctx, ctx) {
   const n = parseInt(rngN.value, 10);
-  if (n !== curN) buildVoronoi(n);
+  if (n !== curN || curGW !== GW || curGH !== GH) buildVoronoi(n);
   const src = sctx.getImageData(0, 0, W, H).data;
-  const out = vctx.createImageData(160, 120), o = out.data;
+  const out = vctx.createImageData(GW, GH), o = out.data;
   const cols = pts.map(([px, py]) => {
-    const p = (py * W + px) * 4;
+    const p = (Math.min(H-1, py) * W + Math.min(W-1, px)) * 4;
     return [src[p], src[p+1], src[p+2]];
   });
-  for (let i = 0; i < 160 * 120; i++) {
-    if (edges[i]) { o[i*4] = 15; o[i*4+1] = 15; o[i*4+2] = 20; o[i*4+3] = 255; }
+  for (let i = 0; i < GW * GH; i++) {
+    if (edges[i]) { o[i*4] = 12; o[i*4+1] = 12; o[i*4+2] = 14; o[i*4+3] = 255; }
     else { const c = cols[map[i]]; o[i*4] = c[0]; o[i*4+1] = c[1]; o[i*4+2] = c[2]; o[i*4+3] = 255; }
   }
   vctx.putImageData(out, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(vc, 0, 0, W, H);
-  ctx.imageSmoothingEnabled = true;
-  setStat(n + ' Voronoi cells');
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(vc, 0, 0, W, H); ctx.imageSmoothingEnabled = true;
+  setStat(n + ' cells');
 }
 
 
@@ -1178,17 +867,12 @@ function processFrame(sctx, ctx) {
       try {
         if (compareRaw) {
           ctx.drawImage(srcCanvas, 0, 0);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(14, H - 36, 94, 24);
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.fillText('ORIGINAL', 24, H - 20);
         } else if (splitWipe) {
           pctx.clearRect(0, 0, W, H);
           processFrame(sctx, pctx, frameIdx, ts);
           const sx = Math.round(W * splitRatio);
           ctx.drawImage(srcCanvas, 0, 0);
           ctx.drawImage(procCanvas, sx, 0, W - sx, H, sx, 0, W - sx, H);
-          ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(14, H - 36, 52, 24); ctx.fillRect(W - 96, H - 36, 82, 24);
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace';
-          ctx.fillText('RAW', 26, H - 20); ctx.fillText('PROCESSED', W - 88, H - 20);
         } else {
           processFrame(sctx, ctx, frameIdx, ts);
         }
@@ -1198,9 +882,8 @@ function processFrame(sctx, ctx) {
       const procMs = performance.now() - t0;
       msSmooth = msSmooth * 0.85 + procMs * 0.15;
       if (frameIdx % 8 === 0) {
-        fpsBadge.textContent = Math.round(fpsSmooth) + ' FPS';
-        msBadge.textContent = msSmooth.toFixed(1) + ' ms';
-        resBadge.textContent = W + '×' + H;
+        fpsBadge.textContent = Math.round(fpsSmooth) + 'fps';
+        msBadge.textContent = msSmooth.toFixed(1) + 'ms';
       }
       frameIdx++;
     }
