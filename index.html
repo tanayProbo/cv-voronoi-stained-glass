@@ -11,7 +11,6 @@
     --chrome: rgba(12, 12, 14, 0.78);
     --chrome-hover: rgba(34, 34, 38, 0.92);
     --line: rgba(255, 255, 255, 0.12);
-    --line-strong: rgba(255, 255, 255, 0.24);
     --ink: #ededef;
     --dim: #8e8e93;
     --live: #30d158;
@@ -20,216 +19,70 @@
   }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #000;
-    color: var(--ink);
-    font-family: var(--mono);
-    font-size: 11px;
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #000; color: var(--ink);
+    font-family: var(--mono); font-size: 11px;
     -webkit-font-smoothing: antialiased;
   }
   canvas#out {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    display: block;
-    background: #000;
-    cursor: crosshair;
-    touch-action: none;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh; height: 100dvh;
+    display: block; background: #000; cursor: crosshair; touch-action: none;
   }
   .hud-bar {
-    position: fixed;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--chrome);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 4px 6px;
+    position: fixed; z-index: 20; display: flex; align-items: center; gap: 6px;
+    background: var(--chrome); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
     transition: opacity 0.16s ease;
   }
-  #topLeft {
-    top: 12px;
-    left: 12px;
-    max-width: calc(100vw - 170px);
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  #topLeft { top: 12px; left: 12px; max-width: calc(100vw - 170px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   #topLeft::-webkit-scrollbar { display: none; }
-  #topRight {
-    top: 12px;
-    right: 12px;
-  }
+  #topRight { top: 12px; right: 12px; }
   #dock {
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100vw - 24px);
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
+    bottom: 14px; left: 50%; transform: translateX(-50%);
+    max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; white-space: nowrap;
   }
   #dock::-webkit-scrollbar { display: none; }
-  body.ui-hidden #topLeft,
-  body.ui-hidden #dock {
-    opacity: 0;
-    pointer-events: none;
-  }
-  body.ui-hidden #topRight {
-    opacity: 0.25;
-  }
-  body.ui-hidden #topRight:hover {
-    opacity: 1;
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--live);
-    flex-shrink: 0;
-  }
+  body.ui-hidden #topLeft, body.ui-hidden #dock { opacity: 0; pointer-events: none; }
+  body.ui-hidden #topRight { opacity: 0.25; }
+  body.ui-hidden #topRight:hover { opacity: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex-shrink: 0; }
   .dot.rec { background: var(--rec); }
   .dot.paused { background: #ffd60a; }
-  .meta {
-    color: var(--dim);
-    font-variant-numeric: tabular-nums;
-    padding: 0 4px;
-    white-space: nowrap;
-  }
+  .meta { color: var(--dim); font-variant-numeric: tabular-nums; padding: 0 4px; white-space: nowrap; }
   #statBadge { color: var(--ink); }
-  .dock-sep {
-    width: 1px;
-    height: 18px;
-    background: var(--line);
-    margin: 0 2px;
-    flex-shrink: 0;
-  }
+  .dock-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; flex-shrink: 0; }
   button, label.btn, a.btn, select.app-switcher {
-    appearance: none;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1;
-    padding: 5px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    flex-shrink: 0;
+    appearance: none; border: 1px solid transparent; background: transparent;
+    color: var(--ink); font-family: var(--mono); font-size: 11px; line-height: 1;
+    padding: 5px 8px; border-radius: 4px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
   }
-  button:hover, label.btn:hover, a.btn:hover, select.app-switcher:hover {
-    background: var(--chrome-hover);
-    border-color: var(--line);
-  }
-  button.active, button.primary {
-    background: var(--ink);
-    color: #0b0b0d;
-    border-color: var(--ink);
-    font-weight: 600;
-  }
-  button.recording {
-    background: var(--rec);
-    color: #fff;
-    border-color: var(--rec);
-    font-weight: 600;
-  }
-  select.app-switcher {
-    border-color: var(--line);
-    background: rgba(24, 24, 27, 0.72);
-    padding-right: 18px;
-    max-width: 195px;
-    text-overflow: ellipsis;
-  }
+  button:hover, label.btn:hover, a.btn:hover, select.app-switcher:hover { background: var(--chrome-hover); border-color: var(--line); }
+  button.active, button.primary { background: var(--ink); color: #0b0b0d; border-color: var(--ink); font-weight: 600; }
+  button.recording { background: var(--rec); color: #fff; border-color: var(--rec); font-weight: 600; }
+  select.app-switcher { border-color: var(--line); background: rgba(24,24,27,0.72); padding-right: 18px; max-width: 195px; text-overflow: ellipsis; }
   input[type="file"] { display: none; }
-  .ctrl-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--dim);
-    padding: 0 4px;
-    flex-shrink: 0;
-  }
-  .ctrl-group input[type="range"] {
-    width: 72px;
-    accent-color: #ededef;
-    cursor: pointer;
-    margin: 0;
-  }
-  .range-val {
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-    min-width: 22px;
-    text-align: right;
-  }
-  #splitHandle {
-    display: none;
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 1px;
-    background: rgba(255, 255, 255, 0.9);
-    z-index: 15;
-    cursor: ew-resize;
-  }
+  .ctrl-group { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); padding: 0 4px; flex-shrink: 0; }
+  .ctrl-group input[type="range"] { width: 72px; accent-color: #ededef; cursor: pointer; margin: 0; }
+  .range-val { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; }
+  #splitHandle { display: none; position: fixed; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,255,255,0.9); z-index: 15; cursor: ew-resize; }
   #splitHandle::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 8px;
-    height: 36px;
-    border-radius: 4px;
-    background: rgba(12, 12, 14, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.75);
+    content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 8px; height: 36px; border-radius: 4px; background: rgba(12,12,14,0.9); border: 1px solid rgba(255,255,255,0.75);
   }
   #errBanner {
-    display: none;
-    position: fixed;
-    top: 52px;
-    left: 12px;
-    z-index: 25;
-    max-width: 360px;
-    padding: 7px 10px;
-    background: rgba(30, 12, 12, 0.92);
-    border: 1px solid rgba(255, 69, 58, 0.6);
-    border-radius: 6px;
-    color: #ffd2cf;
-    font-size: 11px;
-    line-height: 1.4;
+    display: none; position: fixed; top: 52px; left: 12px; z-index: 25; max-width: 360px;
+    padding: 7px 10px; background: rgba(30,12,12,0.92); border: 1px solid rgba(255,69,58,0.6);
+    border-radius: 6px; color: #ffd2cf; font-size: 11px; line-height: 1.4;
   }
   #dropOverlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    background: rgba(0, 0, 0, 0.72);
-    border: 2px dashed rgba(255, 255, 255, 0.45);
-    place-items: center;
-    font-size: 13px;
-    color: var(--ink);
-    letter-spacing: 0.04em;
+    display: none; position: fixed; inset: 0; z-index: 30;
+    background: rgba(0,0,0,0.72); border: 2px dashed rgba(255,255,255,0.45);
+    place-items: center; font-size: 13px; color: var(--ink); letter-spacing: 0.04em;
   }
   body.drag-over #dropOverlay { display: grid; }
-  @media (max-width: 720px) {
-    #msBadge, #resBadge { display: none; }
-    select.app-switcher { max-width: 135px; }
-  }
+  @media (max-width: 720px) { #msBadge, #resBadge { display: none; } select.app-switcher { max-width: 135px; } }
   
 </style>
 </head>
@@ -293,7 +146,7 @@
 <option value="cv-virtual-air-piano">cv-virtual-air-piano</option>
 <option value="cv-voronoi-stained-glass" selected>cv-voronoi-stained-glass</option>
     </select>
-    <span class="meta" id="modeBadge">TEST</span>
+    <span class="meta" id="modeBadge">SIM</span>
     <span class="meta" id="fpsBadge">0fps</span>
     <span class="meta" id="msBadge">0.0ms</span>
     <span class="meta" id="resBadge">0x0</span>
@@ -310,7 +163,7 @@
     <button id="btnWebcam">Camera</button>
     <button id="btnFlipCam" title="Switch front/rear camera">Flip</button>
     <button id="btnMirror">Mirror</button>
-    <button class="active" id="btnDemo">Test</button>
+    <button class="active" id="btnDemo" title="Physics simulation feed">Sim</button>
     <label class="btn" for="fileInput">File</label>
     <input id="fileInput" type="file" accept="image/*,video/*" />
     <span class="dock-sep"></span>
@@ -328,7 +181,7 @@
 
 <script>
 (() => {
-  const IS_QR_DEMO = false;
+  const SIM_MODE = 'cinema';
   let GW = 160, GH = 120, W = 640, H = 480;
 
   const outCanvas = document.getElementById('out');
@@ -363,7 +216,7 @@
   const fileInput = document.getElementById('fileInput');
   const appSwitcher = document.getElementById('appSwitcher');
 
-  let sourceMode = 'demo';
+  let sourceMode = 'sim';
   let stream = null;
   let uploadedImg = null;
   let mediaObjectUrl = null;
@@ -393,24 +246,410 @@
     const vw = Math.max(320, window.innerWidth || 1280);
     const vh = Math.max(240, window.innerHeight || 720);
     const aspect = vw / vh;
-    const targetArea = 19200; // ~160x120 equivalent pixel budget at any aspect ratio
+    const targetArea = 19200;
     let gw = Math.round(Math.sqrt(targetArea * aspect));
     let gh = Math.round(gw / aspect);
     gw = Math.max(80, Math.min(240, gw));
     gh = Math.max(80, Math.min(240, gh));
-    gw -= gw % 2;
-    gh -= gh % 2;
-    GW = gw; GH = gh;
-    W = GW * 4; H = GH * 4;
+    gw -= gw % 2; gh -= gh % 2;
+    GW = gw; GH = gh; W = GW * 4; H = GH * 4;
     outCanvas.width = W; outCanvas.height = H;
     srcCanvas.width = W; srcCanvas.height = H;
     procCanvas.width = W; procCanvas.height = H;
     work.width = GW; work.height = GH;
-    pointer.x = W / 2; pointer.y = H / 2;
-    pointer.px = W / 2; pointer.py = H / 2;
+    pointer.x = W / 2; pointer.y = H / 2; pointer.px = W / 2; pointer.py = H / 2;
     resBadge.textContent = W + 'x' + H;
+    initSimEntities();
     triggerReset();
   }
+
+  // Shared fast low-noise CV helpers
+  function blur3x3(src, w, h) {
+    const dst = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = y > 0 ? y - 1 : 0, y1 = y < h - 1 ? y + 1 : h - 1;
+      for (let x = 0; x < w; x++) {
+        const x0 = x > 0 ? x - 1 : 0, x1 = x < w - 1 ? x + 1 : w - 1;
+        dst[y * w + x] = (
+          src[y0 * w + x0] + src[y0 * w + x] + src[y0 * w + x1] +
+          src[y * w + x0] + src[y * w + x] * 2 + src[y * w + x1] +
+          src[y1 * w + x0] + src[y1 * w + x] + src[y1 * w + x1]
+        ) / 10 | 0;
+      }
+    }
+    return dst;
+  }
+
+  function extractBlobs(mask, w, h, minArea = 16) {
+    const vis = new Uint8Array(w * h);
+    const blobs = [];
+    const stack = [];
+    for (let i = 0; i < w * h; i++) {
+      if (!mask[i] || vis[i]) continue;
+      let area = 0, sx = 0, sy = 0, minX = w, maxX = 0, minY = h, maxY = 0;
+      stack.length = 0; stack.push(i); vis[i] = 1;
+      while (stack.length) {
+        const c = stack.pop(), x = c % w, y = (c / w) | 0;
+        area++; sx += x; sy += y;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        if (x > 0 && mask[c-1] && !vis[c-1]) { vis[c-1] = 1; stack.push(c-1); }
+        if (x < w-1 && mask[c+1] && !vis[c+1]) { vis[c+1] = 1; stack.push(c+1); }
+        if (y > 0 && mask[c-w] && !vis[c-w]) { vis[c-w] = 1; stack.push(c-w); }
+        if (y < h-1 && mask[c+w] && !vis[c+w]) { vis[c+w] = 1; stack.push(c+w); }
+      }
+      if (area >= minArea) blobs.push({ cx: sx / area, cy: sy / area, minX, minY, maxX, maxY, area });
+    }
+    return blobs.sort((a, b) => b.area - a.area);
+  }
+
+  // Domain-matched physics & kinematic simulation state
+  const sim = {
+    boids: [],
+    coins: [],
+    orbs: [],
+    pendTheta: 1.05,
+    pendOmega: 0,
+    buildings: [],
+    cloakPlateReady: false,
+    qrMatrix: null,
+  };
+
+  function buildQrMatrix() {
+    const N = 21;
+    const m = Array.from({ length: N }, () => new Uint8Array(N));
+    const placeFinder = (r0, c0) => {
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+        const border = r === 0 || r === 6 || c === 0 || c === 6;
+        const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        m[r0 + r][c0 + c] = (border || inner) ? 1 : 0;
+      }
+    };
+    placeFinder(0, 0); placeFinder(0, N - 7); placeFinder(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 === 0 ? 1 : 0; m[i][6] = i % 2 === 0 ? 1 : 0; }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const inF = (r < 8 && c < 8) || (r < 8 && c >= N - 8) || (r >= N - 8 && c < 8);
+      if (!inF && r !== 6 && c !== 6) m[r][c] = ((r * 17 + c * 31 + r * c) % 5) < 2 ? 1 : 0;
+    }
+    return m;
+  }
+
+  function initSimEntities() {
+    const palette = ['#e2e8f0', '#38bdf8', '#facc15', '#fb7185', '#4ade80', '#c084fc', '#fb923c'];
+    sim.boids = Array.from({ length: 12 }, (_, i) => ({
+      x: Math.random() * W, y: H * (0.2 + 0.6 * ((i % 4) / 3)) + (Math.random() - 0.5) * 40,
+      vx: (i % 2 === 0 ? 1 : -1) * (1.8 + Math.random() * 2.2),
+      vy: (Math.random() - 0.5) * 1.1,
+      r: 12 + (i % 3) * 5,
+      col: palette[i % palette.length],
+    }));
+    const coinDefs = [[22,'#b47b4a'],[24,'#c28550'],[32,'#d4af37'],[35,'#e2c044'],[42,'#cbd5e1'],[46,'#94a3b8'],[29,'#c8a951']];
+    sim.coins = coinDefs.map(([r, col], i) => ({
+      x: 80 + ((i * 137) % Math.max(120, W - 160)),
+      y: 90 + ((i * 97) % Math.max(120, H - 180)),
+      vx: (Math.random() - 0.5) * 2.4, vy: (Math.random() - 0.5) * 2.4, r, col
+    }));
+    sim.orbs = [
+      { r: 0.14, rx: 0.30, ry: 0.16, sp: 0.022, ph: 0.0, c1: '#fde047', c2: '#ea580c' },
+      { r: 0.11, rx: 0.24, ry: 0.22, sp: -0.027, ph: 1.9, c1: '#67e8f9', c2: '#1d4ed8' },
+      { r: 0.10, rx: 0.34, ry: 0.12, sp: 0.019, ph: 3.7, c1: '#f0abfc', c2: '#7e22ce' },
+      { r: 0.08, rx: 0.18, ry: 0.24, sp: -0.032, ph: 5.1, c1: '#86efac', c2: '#15803d' },
+    ];
+    sim.buildings = Array.from({ length: 28 }, (_, i) => ({
+      w: 38 + ((i * 23) % 52), h: 70 + ((i * 53) % 150),
+      hue: 205 + (i % 5) * 8, light: 16 + (i % 4) * 6,
+      wins: (i * 7 + 3) % 5
+    }));
+    if (!sim.qrMatrix) sim.qrMatrix = buildQrMatrix();
+  }
+
+  function drawRoom(cctx) {
+    const wg = cctx.createLinearGradient(0, 0, 0, H * 0.68);
+    wg.addColorStop(0, '#1f242e'); wg.addColorStop(1, '#313744');
+    cctx.fillStyle = wg; cctx.fillRect(0, 0, W, H * 0.68);
+    // Warm architectural window panes
+    for (let i = 0; i < 3; i++) {
+      const wx = W * (0.12 + i * 0.28), ww = W * 0.19, wh = H * 0.34, wy = H * 0.14;
+      const wgrad = cctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+      wgrad.addColorStop(0, '#d8e2ee'); wgrad.addColorStop(1, '#9fb1c6');
+      cctx.fillStyle = wgrad; cctx.fillRect(wx, wy, ww, wh);
+      cctx.strokeStyle = '#252a34'; cctx.lineWidth = 4; cctx.strokeRect(wx, wy, ww, wh);
+      cctx.beginPath(); cctx.moveTo(wx + ww / 2, wy); cctx.lineTo(wx + ww / 2, wy + wh); cctx.stroke();
+    }
+    // Perspective floor tiles
+    cctx.fillStyle = '#20242c'; cctx.fillRect(0, H * 0.68, W, H * 0.32);
+    cctx.strokeStyle = 'rgba(255,255,255,0.08)'; cctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      const y = H * 0.68 + Math.pow(i / 5, 1.6) * (H * 0.32);
+      cctx.beginPath(); cctx.moveTo(0, y); cctx.lineTo(W, y); cctx.stroke();
+    }
+    for (let j = -6; j <= 6; j++) {
+      cctx.beginPath(); cctx.moveTo(W/2 + j*(W*0.04), H*0.68); cctx.lineTo(W/2 + j*(W*0.22), H); cctx.stroke();
+    }
+  }
+
+  function drawActor(t, cctx, isFreezeGame) {
+    drawRoom(cctx);
+    const redPhase = isFreezeGame && ((((t / 90) | 0) % 2) === 1);
+    const phase = redPhase ? (((t % 70) === 35) ? 0.08 : 0) : t * 0.06;
+    const baseX = W * 0.5 + Math.sin(redPhase ? Math.floor(t / 90) * 1.4 : t * 0.022) * (W * 0.28);
+    const x = pointer.active ? baseX * 0.25 + pointer.x * 0.75 : baseX;
+    const scale = Math.min(W, H) / 480;
+    const bounce = Math.abs(Math.sin(phase * 2)) * 9 * scale;
+    const footY = H * 0.88 - bounce;
+    const legSwing = Math.sin(phase * 2) * 26 * scale;
+    const armSwing = Math.cos(phase * 2) * 44 * scale;
+    // Shadow
+    cctx.fillStyle = 'rgba(0,0,0,0.38)';
+    cctx.beginPath(); cctx.ellipse(x, H * 0.89, 44 * scale, 11 * scale, 0, 0, Math.PI * 2); cctx.fill();
+    // Legs
+    cctx.strokeStyle = '#1e293b'; cctx.lineWidth = 18 * scale; cctx.lineCap = 'round';
+    cctx.beginPath(); cctx.moveTo(x - 14*scale, footY - 82*scale); cctx.lineTo(x - 18*scale - legSwing, footY); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(x + 14*scale, footY - 82*scale); cctx.lineTo(x + 18*scale + legSwing, footY); cctx.stroke();
+    // Torso
+    cctx.fillStyle = '#d4d4d8';
+    cctx.beginPath(); cctx.roundRect(x - 30*scale, footY - 178*scale, 60*scale, 98*scale, 16*scale); cctx.fill();
+    // Arms (raised wide for drum/piano/slicer interaction)
+    cctx.strokeStyle = '#e5c19e'; cctx.lineWidth = 14 * scale;
+    cctx.beginPath(); cctx.moveTo(x - 28*scale, footY - 160*scale); cctx.lineTo(x - 76*scale, footY - 210*scale + armSwing); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(x + 28*scale, footY - 160*scale); cctx.lineTo(x + 76*scale, footY - 210*scale - armSwing); cctx.stroke();
+    // Head
+    cctx.fillStyle = '#e5c19e';
+    cctx.beginPath(); cctx.arc(x, footY - 212*scale, 28*scale, 0, Math.PI * 2); cctx.fill();
+    cctx.fillStyle = '#18181b';
+    cctx.beginPath(); cctx.arc(x, footY - 220*scale, 27*scale, Math.PI, Math.PI*2); cctx.fill();
+  }
+
+  function drawSimFrame(t) {
+    if (SIM_MODE === 'actor') {
+      drawActor(t, sctx, 'cv-voronoi-stained-glass' === 'cv-red-light-green-light');
+      return;
+    }
+    if (SIM_MODE === 'cloak') {
+      drawRoom(sctx);
+      if (t >= 2) {
+        const cx = W * 0.5 + Math.sin(t * 0.028) * (W * 0.24);
+        const cy = H * 0.58;
+        const scale = Math.min(W, H) / 480;
+        // Subject head peeking above cloak
+        sctx.fillStyle = '#e5c19e';
+        sctx.beginPath(); sctx.arc(cx, cy - 110*scale, 26*scale, 0, Math.PI * 2); sctx.fill();
+        sctx.fillStyle = '#18181b';
+        sctx.beginPath(); sctx.arc(cx, cy - 118*scale, 25*scale, Math.PI, Math.PI * 2); sctx.fill();
+        // Rippling green cloth cloak drape
+        const g = sctx.createLinearGradient(cx - 80*scale, cy - 90*scale, cx + 80*scale, cy + 120*scale);
+        g.addColorStop(0, '#16a34a'); g.addColorStop(0.5, '#22c55e'); g.addColorStop(1, '#15803d');
+        sctx.fillStyle = g;
+        sctx.beginPath();
+        sctx.moveTo(cx - 62*scale, cy - 84*scale);
+        sctx.lineTo(cx + 62*scale, cy - 84*scale);
+        const sway = Math.sin(t * 0.09) * 14 * scale;
+        sctx.quadraticCurveTo(cx + 92*scale + sway, cy + 20*scale, cx + 86*scale - sway*0.5, cy + 128*scale);
+        sctx.lineTo(cx - 86*scale - sway*0.5, cy + 128*scale);
+        sctx.quadraticCurveTo(cx - 92*scale + sway, cy + 20*scale, cx - 62*scale, cy - 84*scale);
+        sctx.closePath(); sctx.fill();
+      }
+      return;
+    }
+    if (SIM_MODE === 'boids') {
+      sctx.fillStyle = '#13161d'; sctx.fillRect(0, 0, W, H);
+      // Subtle lane markings
+      sctx.strokeStyle = 'rgba(255,255,255,0.06)'; sctx.lineWidth = 2; sctx.setLineDash([14, 14]);
+      for (let i = 1; i <= 3; i++) {
+        sctx.beginPath(); sctx.moveTo(0, H * i / 4); sctx.lineTo(W, H * i / 4); sctx.stroke();
+      }
+      sctx.setLineDash([]);
+      for (const b of sim.boids) {
+        if (pointer.active && pointer.down) {
+          const dx = pointer.x - b.x, dy = pointer.y - b.y, d = Math.hypot(dx, dy) + 1;
+          b.vx += (dx / d) * 0.14; b.vy += (dy / d) * 0.14;
+        }
+        const sp = Math.hypot(b.vx, b.vy);
+        if (sp > 4.6) { b.vx = b.vx / sp * 4.6; b.vy = b.vy / sp * 4.6; }
+        b.x = (b.x + b.vx + W) % W; b.y = (b.y + b.vy + H) % H;
+        sctx.fillStyle = 'rgba(0,0,0,0.45)';
+        sctx.beginPath(); sctx.ellipse(b.x + 3, b.y + b.r * 0.7, b.r * 0.9, b.r * 0.4, 0, 0, Math.PI * 2); sctx.fill();
+        sctx.fillStyle = b.col;
+        sctx.beginPath(); sctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); sctx.fill();
+        sctx.fillStyle = 'rgba(255,255,255,0.35)';
+        sctx.beginPath(); sctx.arc(b.x - b.r*0.28, b.y - b.r*0.28, b.r*0.32, 0, Math.PI * 2); sctx.fill();
+      }
+      return;
+    }
+    if (SIM_MODE === 'pendulum') {
+      sctx.fillStyle = '#0f1218'; sctx.fillRect(0, 0, W, H);
+      const px = W * 0.5, py = H * 0.14, L = Math.min(W, H) * 0.58;
+      if (pointer.down) {
+        sim.pendTheta = Math.atan2(pointer.x - px, Math.max(12, pointer.y - py));
+        sim.pendOmega = 0;
+      } else {
+        const alpha = -(0.0085) * Math.sin(sim.pendTheta) - 0.0012 * sim.pendOmega;
+        sim.pendOmega += alpha; sim.pendTheta += sim.pendOmega;
+        if (Math.abs(sim.pendTheta) < 0.06 && Math.abs(sim.pendOmega) < 0.004) sim.pendOmega += 0.015;
+      }
+      const bx = px + Math.sin(sim.pendTheta) * L, by = py + Math.cos(sim.pendTheta) * L;
+      // Mount bracket & arc guide
+      sctx.strokeStyle = 'rgba(255,255,255,0.08)'; sctx.lineWidth = 1;
+      sctx.beginPath(); sctx.arc(px, py, L, Math.PI * 0.15, Math.PI * 0.85); sctx.stroke();
+      sctx.fillStyle = '#3f3f46'; sctx.fillRect(px - 44, py - 8, 88, 12);
+      sctx.strokeStyle = '#9ca3af'; sctx.lineWidth = 3;
+      sctx.beginPath(); sctx.moveTo(px, py); sctx.lineTo(bx, by); sctx.stroke();
+      const rg = sctx.createRadialGradient(bx - 9, by - 9, 4, bx, by, 30);
+      rg.addColorStop(0, '#fef08a'); rg.addColorStop(0.55, '#eab308'); rg.addColorStop(1, '#713f12');
+      sctx.fillStyle = rg;
+      sctx.beginPath(); sctx.arc(bx, by, 30, 0, Math.PI * 2); sctx.fill();
+      return;
+    }
+    if (SIM_MODE === 'lissajous') {
+      sctx.fillStyle = '#0c0e13'; sctx.fillRect(0, 0, W, H);
+      const x = W * 0.5 + Math.sin(t * 0.041) * W * 0.34 + Math.cos(t * 0.017) * W * 0.07;
+      const y = H * 0.5 + Math.sin(t * 0.057 + 0.8) * H * 0.30;
+      const g = sctx.createRadialGradient(x, y, 2, x, y, 42);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, '#fde047'); g.addColorStop(0.65, 'rgba(250,204,21,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      sctx.fillStyle = g;
+      sctx.beginPath(); sctx.arc(x, y, 42, 0, Math.PI * 2); sctx.fill();
+      return;
+    }
+    if (SIM_MODE === 'hand') {
+      sctx.fillStyle = '#14171f'; sctx.fillRect(0, 0, W, H);
+      // Cycle smoothly: 0=ROCK (0), 1=SCISSORS (2), 2=PAPER (5)
+      const pose = ((t / 80) | 0) % 3;
+      const ext = pose === 0 ? [0.1,0.1,0.1,0.1,0.1] : pose === 1 ? [0.1,1.0,1.0,0.1,0.1] : [1.0,1.0,1.0,1.0,1.0];
+      const rx = W * 0.27, ry = H * 0.56, sc = Math.min(W, H) / 480;
+      sctx.fillStyle = '#e5b88f';
+      // Wrist & palm
+      sctx.beginPath(); sctx.roundRect(rx - 44*sc, ry - 48*sc, 88*sc, 108*sc, 28*sc); sctx.fill();
+      sctx.fillRect(rx - 28*sc, ry + 48*sc, 56*sc, 90*sc);
+      const angles = [-1.18, -0.45, -0.05, 0.32, 0.68];
+      const lens = [52, 82, 92, 80, 62];
+      sctx.strokeStyle = '#e5b88f'; sctx.lineCap = 'round';
+      for (let i = 0; i < 5; i++) {
+        const a = angles[i] - Math.PI / 2;
+        const bx = rx + (i - 2) * 18 * sc, by = ry - (i === 0 ? 12 : 40) * sc;
+        const fl = (12 + ext[i] * lens[i]) * sc;
+        sctx.lineWidth = (i === 0 ? 19 : 16) * sc;
+        sctx.beginPath(); sctx.moveTo(bx, by); sctx.lineTo(bx + Math.cos(a)*fl, by + Math.sin(a)*fl); sctx.stroke();
+      }
+      return;
+    }
+    if (SIM_MODE === 'horizon') {
+      const roll = Math.sin(t * 0.017) * 0.24;
+      const pitch = Math.cos(t * 0.013) * (H * 0.08);
+      const pan = (t * 1.4) % (W * 2);
+      sctx.save();
+      sctx.translate(W/2, H/2 + pitch);
+      sctx.rotate(roll);
+      const sky = sctx.createLinearGradient(0, -H, 0, 0);
+      sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.6, '#1e3a5f'); sky.addColorStop(1, '#93c5fd');
+      sctx.fillStyle = sky; sctx.fillRect(-W, -H, W * 2, H);
+      const sea = sctx.createLinearGradient(0, 0, 0, H);
+      sea.addColorStop(0, '#1e293b'); sea.addColorStop(1, '#090d16');
+      sctx.fillStyle = sea; sctx.fillRect(-W, 0, W * 2, H);
+      // Scrolling skyline buildings for panorama keypoints
+      let bx = -W - (pan % 600);
+      while (bx < W) {
+        for (const b of sim.buildings) {
+          sctx.fillStyle = `hsl(${b.hue}, 22%, ${b.light}%)`;
+          sctx.fillRect(bx, -b.h * (H/480), b.w, b.h * (H/480));
+          sctx.fillStyle = 'rgba(255,230,150,0.5)';
+          for (let wy = -b.h*(H/480)+10; wy < -12; wy += 18)
+            for (let wx = bx + 6; wx < bx + b.w - 8; wx += 14)
+              if (((wx + wy + b.wins) | 0) % 2 === 0) sctx.fillRect(wx, wy, 6, 8);
+          bx += b.w + 8;
+        }
+      }
+      sctx.strokeStyle = 'rgba(255,255,255,0.45)'; sctx.lineWidth = 2;
+      sctx.beginPath(); sctx.moveTo(-W, 0); sctx.lineTo(W, 0); sctx.stroke();
+      sctx.restore();
+      return;
+    }
+    if (SIM_MODE === 'document') {
+      sctx.fillStyle = '#14171c'; sctx.fillRect(0, 0, W, H);
+      const ang = Math.sin(t * 0.016) * 0.22;
+      const dx = Math.sin(t * 0.011) * W * 0.08;
+      const dw = Math.min(W, H) * 0.46, dh = dw * 1.28;
+      sctx.save(); sctx.translate(W/2 + dx, H/2); sctx.rotate(ang);
+      sctx.fillStyle = 'rgba(0,0,0,0.48)'; sctx.fillRect(-dw/2 + 12, -dh/2 + 16, dw, dh);
+      sctx.fillStyle = '#f8fafc'; sctx.fillRect(-dw/2, -dh/2, dw, dh);
+      sctx.fillStyle = '#18181b'; sctx.fillRect(-dw*0.4, -dh*0.4, dw*0.58, 12);
+      sctx.fillStyle = '#52525b';
+      for (let i = 0; i < 8; i++) sctx.fillRect(-dw*0.4, -dh*0.26 + i * dh*0.075, dw * (0.76 - (i % 3) * 0.14), 5);
+      sctx.fillStyle = '#38bdf8'; sctx.fillRect(-dw*0.4, dh*0.30, dw*0.32, dh*0.1);
+      sctx.restore();
+      return;
+    }
+    if (SIM_MODE === 'qr') {
+      sctx.fillStyle = '#161920'; sctx.fillRect(0, 0, W, H);
+      const cx = W/2 + Math.sin(t * 0.02) * W * 0.08;
+      const cy = H/2 + Math.cos(t * 0.016) * H * 0.05;
+      const sz = Math.min(W, H) * 0.46;
+      const qm = sim.qrMatrix, N = qm.length, cs = sz / N;
+      sctx.save(); sctx.translate(cx, cy);
+      sctx.fillStyle = '#f8fafc'; sctx.fillRect(-sz/2 - 18, -sz/2 - 18, sz + 36, sz + 36);
+      sctx.fillStyle = '#09090b';
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
+        if (qm[r][c]) sctx.fillRect(-sz/2 + c*cs, -sz/2 + r*cs, cs + 0.5, cs + 0.5);
+      sctx.restore();
+      return;
+    }
+    if (SIM_MODE === 'coins') {
+      sctx.fillStyle = '#141921'; sctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < sim.coins.length; i++) {
+        const c = sim.coins[i];
+        c.x += c.vx; c.y += c.vy;
+        if (c.x < c.r + 10 || c.x > W - c.r - 10) c.vx *= -1;
+        if (c.y < c.r + 56 || c.y > H - c.r - 56) c.vy *= -1;
+        for (let j = i + 1; j < sim.coins.length; j++) {
+          const o = sim.coins[j], dx = o.x - c.x, dy = o.y - c.y, dist = Math.hypot(dx, dy), minD = c.r + o.r + 6;
+          if (dist > 0 && dist < minD) {
+            const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+            c.x -= nx*ov; c.y -= ny*ov; o.x += nx*ov; o.y += ny*ov;
+            const tvx = c.vx, tvy = c.vy; c.vx = o.vx; c.vy = o.vy; o.vx = tvx; o.vy = tvy;
+          }
+        }
+        const rg = sctx.createRadialGradient(c.x - c.r*0.3, c.y - c.r*0.3, 3, c.x, c.y, c.r);
+        rg.addColorStop(0, '#fff'); rg.addColorStop(0.28, c.col); rg.addColorStop(1, '#27272a');
+        sctx.fillStyle = rg;
+        sctx.beginPath(); sctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); sctx.fill();
+        sctx.strokeStyle = 'rgba(255,255,255,0.28)'; sctx.lineWidth = 2; sctx.stroke();
+      }
+      return;
+    }
+    if (SIM_MODE === 'faces') {
+      drawRoom(sctx);
+      const hues = ['#f1c27d', '#c68642', '#e0ac69'];
+      for (let i = 0; i < 3; i++) {
+        const fx = W * (0.22 + i * 0.28) + Math.sin(t * 0.02 + i * 2.1) * (W * 0.08);
+        const fy = H * (0.44 + (i % 2) * 0.06);
+        const r = Math.min(W, H) * (0.085 + (i % 2) * 0.015);
+        // Shoulders
+        sctx.fillStyle = i === 0 ? '#1e293b' : i === 1 ? '#3f3f46' : '#312e81';
+        sctx.beginPath(); sctx.ellipse(fx, fy + r * 2.1, r * 1.45, r * 1.25, 0, Math.PI, Math.PI * 2); sctx.fill();
+        // Head
+        sctx.fillStyle = hues[i];
+        sctx.beginPath(); sctx.ellipse(fx, fy, r * 0.82, r, 0, 0, Math.PI * 2); sctx.fill();
+        sctx.fillStyle = '#18181b';
+        sctx.beginPath(); sctx.arc(fx, fy - r * 0.24, r * 0.82, Math.PI, Math.PI * 2); sctx.fill();
+        sctx.beginPath(); sctx.arc(fx - r*0.26, fy - r*0.04, r*0.09, 0, Math.PI*2); sctx.arc(fx + r*0.26, fy - r*0.04, r*0.09, 0, Math.PI*2); sctx.fill();
+      }
+      return;
+    }
+    // Default 'cinema': Lit 3D chromatic kinetic spheres sculpture
+    const bg = sctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#090d16'); bg.addColorStop(0.5, '#172033'); bg.addColorStop(1, '#1e1628');
+    sctx.fillStyle = bg; sctx.fillRect(0, 0, W, H);
+    for (const o of sim.orbs) {
+      const a = t * o.sp + o.ph;
+      const x = W * 0.5 + Math.cos(a) * W * o.rx;
+      const y = H * 0.5 + Math.sin(a * 1.3) * H * o.ry;
+      const r = Math.min(W, H) * o.r * (0.86 + 0.14 * Math.sin(a * 2));
+      const rg = sctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
+      rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.28, o.c1); rg.addColorStop(1, o.c2);
+      sctx.fillStyle = rg;
+      sctx.beginPath(); sctx.arc(x, y, r, 0, Math.PI * 2); sctx.fill();
+    }
+  }
+
   computeBufferSize();
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
@@ -420,8 +659,7 @@
   function setStat(text) { statBadge.textContent = text; }
   function showErr(msg) {
     if (!msg) { errBanner.style.display = 'none'; errBanner.textContent = ''; return; }
-    errBanner.textContent = msg;
-    errBanner.style.display = 'block';
+    errBanner.textContent = msg; errBanner.style.display = 'block';
   }
   function updateMirrorUI() {
     btnMirror.classList.toggle('active', mirror);
@@ -431,22 +669,17 @@
 
   document.querySelectorAll('.ctrl-group input[type="range"]').forEach(rng => {
     const val = document.createElement('span');
-    val.className = 'range-val';
-    val.textContent = rng.value;
+    val.className = 'range-val'; val.textContent = rng.value;
     rng.parentElement.appendChild(val);
     rng.addEventListener('input', () => { val.textContent = rng.value; });
   });
 
   appSwitcher.addEventListener('change', () => {
     const slug = appSwitcher.value;
-    if (slug && slug !== 'cv-voronoi-stained-glass') {
-      window.location.href = 'https://tanayprobo.github.io/' + slug + '/';
-    }
+    if (slug && slug !== 'cv-voronoi-stained-glass') window.location.href = 'https://tanayprobo.github.io/' + slug + '/';
   });
 
-  function revokeMediaUrl() {
-    if (mediaObjectUrl) { URL.revokeObjectURL(mediaObjectUrl); mediaObjectUrl = null; }
-  }
+  function revokeMediaUrl() { if (mediaObjectUrl) { URL.revokeObjectURL(mediaObjectUrl); mediaObjectUrl = null; } }
   function stopWebcam() {
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (sourceMode === 'video') { vid.pause(); vid.removeAttribute('src'); }
@@ -455,8 +688,7 @@
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
       osc.type = type; osc.frequency.value = freq;
       g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
@@ -468,28 +700,20 @@
   async function startWebcam() {
     showErr('');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showErr('Webcam API unavailable in this context. Use Test or File.');
-      return;
+      showErr('Webcam API unavailable. Use Sim or File.'); return;
     }
     try {
       stopWebcam(); revokeMediaUrl();
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode },
-        audio: false
-      });
-      vid.srcObject = stream;
-      await vid.play();
-      sourceMode = 'webcam';
-      modeBadge.textContent = 'CAM';
-      btnWebcam.classList.add('active');
-      btnDemo.classList.remove('active');
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode }, audio: false });
+      vid.srcObject = stream; await vid.play();
+      sourceMode = 'webcam'; modeBadge.textContent = 'CAM';
+      btnWebcam.classList.add('active'); btnDemo.classList.remove('active');
       triggerReset();
     } catch (e) {
       showErr('Camera unavailable: ' + (e && e.message ? e.message : e));
     }
   }
 
-  // Auto-start camera if permission was already granted on this origin
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'camera' }).then(st => {
       if (st.state === 'granted') startWebcam();
@@ -501,31 +725,23 @@
     facingMode = facingMode === 'user' ? 'environment' : 'user';
     mirror = facingMode === 'user' && !false;
     updateMirrorUI();
-    if (sourceMode === 'webcam') startWebcam();
-    else triggerReset();
+    if (sourceMode === 'webcam') startWebcam(); else triggerReset();
   });
-  btnMirror.addEventListener('click', () => {
-    mirror = !mirror;
-    updateMirrorUI();
-    triggerReset();
-  });
+  btnMirror.addEventListener('click', () => { mirror = !mirror; updateMirrorUI(); triggerReset(); });
   btnDemo.addEventListener('click', () => {
     stopWebcam(); revokeMediaUrl(); showErr('');
-    sourceMode = 'demo';
-    modeBadge.textContent = 'TEST';
-    btnDemo.classList.add('active');
-    btnWebcam.classList.remove('active');
+    sourceMode = 'sim'; modeBadge.textContent = 'SIM';
+    frameIdx = 0;
+    btnDemo.classList.add('active'); btnWebcam.classList.remove('active');
     triggerReset();
   });
 
   function loadUploadedFile(f) {
-    if (!f) return;
-    showErr('');
+    if (!f) return; showErr('');
     if (f.type.startsWith('video/')) {
       stopWebcam(); revokeMediaUrl();
       mediaObjectUrl = URL.createObjectURL(f);
-      vid.srcObject = null; vid.src = mediaObjectUrl;
-      vid.muted = true; vid.loop = true;
+      vid.srcObject = null; vid.src = mediaObjectUrl; vid.muted = true; vid.loop = true;
       vid.play().then(() => {
         sourceMode = 'video'; modeBadge.textContent = 'VID';
         btnDemo.classList.remove('active'); btnWebcam.classList.remove('active');
@@ -533,15 +749,10 @@
       }).catch(e => showErr('Video load failed: ' + (e && e.message ? e.message : e)));
       return;
     }
-    if (!f.type.startsWith('image/')) {
-      showErr('Unsupported file type.');
-      return;
-    }
-    const url = URL.createObjectURL(f);
-    const img = new Image();
+    if (!f.type.startsWith('image/')) { showErr('Unsupported file type.'); return; }
+    const url = URL.createObjectURL(f), img = new Image();
     img.onload = () => {
-      stopWebcam(); revokeMediaUrl();
-      mediaObjectUrl = url; uploadedImg = img;
+      stopWebcam(); revokeMediaUrl(); mediaObjectUrl = url; uploadedImg = img;
       sourceMode = 'image'; modeBadge.textContent = 'IMG';
       btnDemo.classList.remove('active'); btnWebcam.classList.remove('active');
       triggerReset();
@@ -550,10 +761,7 @@
     img.src = url;
   }
 
-  fileInput.addEventListener('change', ev => {
-    loadUploadedFile(ev.target.files && ev.target.files[0]);
-    fileInput.value = '';
-  });
+  fileInput.addEventListener('change', ev => { loadUploadedFile(ev.target.files && ev.target.files[0]); fileInput.value = ''; });
   ['dragenter', 'dragover'].forEach(n => window.addEventListener(n, ev => { ev.preventDefault(); document.body.classList.add('drag-over'); }));
   ['dragleave', 'drop'].forEach(n => window.addEventListener(n, ev => { ev.preventDefault(); if (n === 'drop' || ev.target === document.body) document.body.classList.remove('drag-over'); }));
   window.addEventListener('drop', ev => {
@@ -567,12 +775,10 @@
     btnPause.classList.toggle('active', paused);
     btnPause.textContent = paused ? 'Play' : 'Pause';
     statusDot.classList.toggle('paused', paused);
-    modeBadge.textContent = paused ? 'PAUSE' : (sourceMode === 'demo' ? 'TEST' : sourceMode === 'webcam' ? 'CAM' : sourceMode.slice(0, 3).toUpperCase());
+    modeBadge.textContent = paused ? 'PAUSE' : (sourceMode === 'sim' ? 'SIM' : sourceMode === 'webcam' ? 'CAM' : sourceMode.slice(0, 3).toUpperCase());
   }
   btnPause.addEventListener('click', () => setPaused(!paused));
-
   btnHideUi.addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
-
   btnSplitWipe.addEventListener('click', () => {
     splitWipe = !splitWipe;
     btnSplitWipe.classList.toggle('active', splitWipe);
@@ -588,17 +794,13 @@
   function takeSnapshot() {
     const a = document.createElement('a');
     a.download = 'cv-voronoi-stained-glass-' + frameIdx + '.png';
-    a.href = outCanvas.toDataURL('image/png');
-    a.click();
+    a.href = outCanvas.toDataURL('image/png'); a.click();
   }
   btnSnap.addEventListener('click', takeSnapshot);
 
   btnRecord.addEventListener('click', () => {
     if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
-    if (typeof MediaRecorder === 'undefined' || !outCanvas.captureStream) {
-      showErr('WebM recording unsupported in this browser.');
-      return;
-    }
+    if (typeof MediaRecorder === 'undefined' || !outCanvas.captureStream) { showErr('WebM recording unsupported.'); return; }
     try {
       recordedChunks = [];
       const cs = outCanvas.captureStream(30);
@@ -607,22 +809,14 @@
       recorder.ondataavailable = e => { if (e.data && e.data.size) recordedChunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.download = 'cv-voronoi-stained-glass-' + frameIdx + '.webm';
-        a.href = url; a.click();
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.download = 'cv-voronoi-stained-glass-' + frameIdx + '.webm'; a.href = url; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        btnRecord.textContent = 'Rec';
-        btnRecord.classList.remove('recording');
-        statusDot.classList.remove('rec');
+        btnRecord.textContent = 'Rec'; btnRecord.classList.remove('recording'); statusDot.classList.remove('rec');
       };
       recorder.start();
-      btnRecord.textContent = 'Stop';
-      btnRecord.classList.add('recording');
-      statusDot.classList.add('rec');
-    } catch (e) {
-      showErr('Recording failed: ' + (e && e.message ? e.message : e));
-    }
+      btnRecord.textContent = 'Stop'; btnRecord.classList.add('recording'); statusDot.classList.add('rec');
+    } catch (e) { showErr('Recording failed: ' + (e && e.message ? e.message : e)); }
   });
 
   function toggleFullscreen() {
@@ -641,16 +835,11 @@
     return nx;
   }
   splitHandle.addEventListener('pointerdown', ev => {
-    draggingSplit = true;
-    splitHandle.setPointerCapture && splitHandle.setPointerCapture(ev.pointerId);
-    ev.stopPropagation();
+    draggingSplit = true; splitHandle.setPointerCapture && splitHandle.setPointerCapture(ev.pointerId); ev.stopPropagation();
   });
   window.addEventListener('pointermove', ev => {
     const nx = updatePointer(ev);
-    if (draggingSplit && splitWipe) {
-      splitRatio = clamp(nx, 0.04, 0.96);
-      splitHandle.style.left = (splitRatio * 100) + '%';
-    }
+    if (draggingSplit && splitWipe) { splitRatio = clamp(nx, 0.04, 0.96); splitHandle.style.left = (splitRatio * 100) + '%'; }
   });
   outCanvas.addEventListener('pointerdown', ev => { updatePointer(ev); pointer.down = true; });
   ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { draggingSplit = false; pointer.down = false; }));
@@ -677,88 +866,6 @@
     cctx.restore();
   }
 
-  function drawSyntheticQr(t) {
-    const cx = W * 0.5 + Math.sin(t * 0.022) * (W * 0.06);
-    const cy = H * 0.5 + Math.cos(t * 0.018) * (H * 0.04);
-    const sz = Math.min(W, H) * 0.42;
-    const x0 = cx - sz / 2, y0 = cy - sz / 2;
-    sctx.fillStyle = '#f5f5f7';
-    sctx.fillRect(x0 - 14, y0 - 14, sz + 28, sz + 28);
-    const fsz = sz * 0.265;
-    const drawFinder = (fx, fy) => {
-      sctx.fillStyle = '#09090b'; sctx.fillRect(fx, fy, fsz, fsz);
-      sctx.fillStyle = '#f5f5f7'; sctx.fillRect(fx + fsz * 0.16, fy + fsz * 0.16, fsz * 0.68, fsz * 0.68);
-      sctx.fillStyle = '#09090b'; sctx.fillRect(fx + fsz * 0.32, fy + fsz * 0.32, fsz * 0.36, fsz * 0.36);
-    };
-    drawFinder(x0, y0);
-    drawFinder(x0 + sz - fsz, y0);
-    drawFinder(x0, y0 + sz - fsz);
-    sctx.fillStyle = '#09090b';
-    const cells = 11, cs = sz / cells;
-    for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
-      if ((r < 4 && c < 4) || (r < 4 && c >= cells - 4) || (r >= cells - 4 && c < 4)) continue;
-      if (((r * 7 + c * 13) % 3) === 0) sctx.fillRect(x0 + c * cs + 1, y0 + r * cs + 1, cs - 2, cs - 2);
-    }
-  }
-
-  function drawDemoFrame(t) {
-    const g = sctx.createLinearGradient(0, 0, W, H);
-    const s = Math.sin(t * 0.02) * 14;
-    g.addColorStop(0, `rgb(${Math.round(24 + s)}, ${Math.round(28 + s * 0.4)}, 38)`);
-    g.addColorStop(0.55, `rgb(18, ${Math.round(34 + Math.cos(t * 0.018) * 12)}, ${Math.round(48 + Math.sin(t * 0.024) * 14)})`);
-    g.addColorStop(1, `rgb(${Math.round(44 + Math.sin(t * 0.025) * 12)}, 24, 34)`);
-    sctx.fillStyle = g;
-    sctx.fillRect(0, 0, W, H);
-
-    // Subtle calibration grid
-    sctx.strokeStyle = 'rgba(255,255,255,0.045)';
-    sctx.lineWidth = 1;
-    const step = Math.round(Math.min(W, H) / 8);
-    for (let x = step; x < W; x += step) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, H); sctx.stroke(); }
-    for (let y = step; y < H; y += step) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(W, y); sctx.stroke(); }
-
-    if (IS_QR_DEMO) { drawSyntheticQr(t); return; }
-
-    // Document card for scanner/deskew
-    const cardW = Math.min(W, H) * 0.28, cardH = cardW * 1.24;
-    sctx.save();
-    sctx.translate(W * 0.24, H * 0.36);
-    sctx.rotate(Math.sin(t * 0.014) * 0.14);
-    sctx.fillStyle = '#e5e7eb';
-    sctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
-    sctx.fillStyle = '#18181b';
-    for (let i = 0; i < 6; i++) sctx.fillRect(-cardW * 0.36, -cardH * 0.34 + i * cardH * 0.12, cardW * (0.72 - (i % 2) * 0.18), 5);
-    sctx.restore();
-
-    // Chroma / cloak color patches
-    const sq = Math.min(W, H) * 0.24;
-    sctx.fillStyle = '#22c55e';
-    sctx.fillRect(W * 0.06, H * 0.64, sq, sq);
-    sctx.fillStyle = '#c026d3';
-    sctx.fillRect(W * 0.72, H * 0.64, sq, sq * 0.9);
-
-    // Primary moving tracking sphere
-    const rad = Math.min(W, H) * 0.105;
-    const cx = W * 0.52 + Math.sin(t * 0.05) * (W * 0.26);
-    const cy = H * 0.48 + Math.cos(t * 0.04) * (H * 0.22);
-    sctx.beginPath(); sctx.arc(cx, cy, rad, 0, Math.PI * 2); sctx.fillStyle = '#facc15'; sctx.fill();
-    sctx.beginPath(); sctx.arc(cx, cy, rad * 0.56, 0, Math.PI * 2); sctx.fillStyle = '#38bdf8'; sctx.fill();
-    sctx.beginPath(); sctx.arc(cx, cy, rad * 0.22, 0, Math.PI * 2); sctx.fillStyle = '#ffffff'; sctx.fill();
-
-    // Circular calibration discs for circle detection
-    sctx.fillStyle = '#d4d4d8';
-    sctx.beginPath(); sctx.arc(W * 0.85, H * 0.22, rad * 0.42, 0, Math.PI * 2); sctx.fill();
-    sctx.fillStyle = '#a1a1aa';
-    sctx.beginPath(); sctx.arc(W * 0.76, H * 0.28, rad * 0.62, 0, Math.PI * 2); sctx.fill();
-
-    // Skin-tone silhouette oval
-    const fx = W * 0.5 + Math.sin(t * 0.018) * (W * 0.06);
-    sctx.fillStyle = '#eab676';
-    sctx.beginPath(); sctx.ellipse(fx, H * 0.28, rad * 0.8, rad, 0, 0, Math.PI * 2); sctx.fill();
-    sctx.fillStyle = '#18181b';
-    sctx.beginPath(); sctx.arc(fx - rad * 0.26, H * 0.26, rad * 0.09, 0, Math.PI * 2); sctx.arc(fx + rad * 0.26, H * 0.26, rad * 0.09, 0, Math.PI * 2); sctx.fill();
-  }
-
   function captureSource() {
     if (sourceMode === 'webcam' && vid.readyState >= 2) {
       drawCover(vid, vid.videoWidth || W, vid.videoHeight || H, sctx, mirror);
@@ -767,7 +874,7 @@
     } else if (sourceMode === 'image' && uploadedImg) {
       drawCover(uploadedImg, uploadedImg.width, uploadedImg.height, sctx, false);
     } else {
-      drawDemoFrame(frameIdx);
+      drawSimFrame(frameIdx);
     }
   }
 
@@ -786,20 +893,16 @@
   function clamp(v, lo = 0, hi = 255) { return v < lo ? lo : v > hi ? hi : v; }
   function colorRamp(t, mode) {
     t = t < 0 ? 0 : t > 1 ? 1 : t;
-    if (mode === 'ironbow') {
-      return [
-        clamp(Math.round(255 * Math.pow(t, 0.7) * 1.15)),
-        clamp(Math.round(255 * Math.max(0, (t - 0.35) * 1.6))),
-        clamp(Math.round(255 * (t < 0.5 ? Math.sin(t * Math.PI) * 0.9 : Math.max(0, (t - 0.75) * 3.5))))
-      ];
-    }
-    if (mode === 'jet') {
-      return [
-        clamp(Math.round(255 * (1.5 - Math.abs(4 * t - 3)))),
-        clamp(Math.round(255 * (1.5 - Math.abs(4 * t - 2)))),
-        clamp(Math.round(255 * (1.5 - Math.abs(4 * t - 1))))
-      ];
-    }
+    if (mode === 'ironbow') return [
+      clamp(Math.round(255 * Math.pow(t, 0.7) * 1.15)),
+      clamp(Math.round(255 * Math.max(0, (t - 0.35) * 1.6))),
+      clamp(Math.round(255 * (t < 0.5 ? Math.sin(t * Math.PI) * 0.9 : Math.max(0, (t - 0.75) * 3.5))))
+    ];
+    if (mode === 'jet') return [
+      clamp(Math.round(255 * (1.5 - Math.abs(4 * t - 3)))),
+      clamp(Math.round(255 * (1.5 - Math.abs(4 * t - 2)))),
+      clamp(Math.round(255 * (1.5 - Math.abs(4 * t - 1))))
+    ];
     if (mode === 'turbo') {
       const r = 34.61 + t * (1172.33 - t * (10793.56 - t * (33300.12 - t * (38394.49 - t * 14825.05))));
       const g = 23.31 + t * (557.33 + t * (1225.33 - t * (3574.96 - t * (1073.77 + t * 707.56))));
@@ -821,7 +924,17 @@ const vctx = vc.getContext('2d');
 function buildVoronoi(n) {
   curN = n; curGW = GW; curGH = GH;
   vc.width = GW; vc.height = GH;
-  pts = Array.from({ length: n }, () => [Math.floor(Math.random() * W), Math.floor(Math.random() * H)]);
+  const cols = Math.max(2, Math.round(Math.sqrt(n * W / H)));
+  const rows = Math.max(2, Math.ceil(n / cols));
+  pts = [];
+  for (let r = 0; r < rows && pts.length < n; r++) {
+    for (let c = 0; c < cols && pts.length < n; c++) {
+      pts.push([
+        Math.min(W - 1, Math.floor((c + 0.15 + Math.random() * 0.7) * W / cols)),
+        Math.min(H - 1, Math.floor((r + 0.15 + Math.random() * 0.7) * H / rows))
+      ]);
+    }
+  }
   map = new Uint16Array(GW * GH);
   edges = new Uint8Array(GW * GH);
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
@@ -865,22 +978,16 @@ function processFrame(sctx, ctx) {
       const t0 = performance.now();
       captureSource();
       try {
-        if (compareRaw) {
-          ctx.drawImage(srcCanvas, 0, 0);
-        } else if (splitWipe) {
+        if (compareRaw) ctx.drawImage(srcCanvas, 0, 0);
+        else if (splitWipe) {
           pctx.clearRect(0, 0, W, H);
           processFrame(sctx, pctx, frameIdx, ts);
           const sx = Math.round(W * splitRatio);
           ctx.drawImage(srcCanvas, 0, 0);
           ctx.drawImage(procCanvas, sx, 0, W - sx, H, sx, 0, W - sx, H);
-        } else {
-          processFrame(sctx, ctx, frameIdx, ts);
-        }
-      } catch (e) {
-        showErr('Runtime error: ' + e.message);
-      }
-      const procMs = performance.now() - t0;
-      msSmooth = msSmooth * 0.85 + procMs * 0.15;
+        } else processFrame(sctx, ctx, frameIdx, ts);
+      } catch (e) { showErr('Runtime error: ' + e.message); }
+      msSmooth = msSmooth * 0.85 + (performance.now() - t0) * 0.15;
       if (frameIdx % 8 === 0) {
         fpsBadge.textContent = Math.round(fpsSmooth) + 'fps';
         msBadge.textContent = msSmooth.toFixed(1) + 'ms';

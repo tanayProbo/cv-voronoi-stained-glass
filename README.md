@@ -1,12 +1,12 @@
 # cv-voronoi-stained-glass
 
-Voronoi tessellation mosaic sampling live colors with dark borders.
+Stratified Voronoi tessellation mosaic sampling live colors with dark borders.
 
 Live deployment: https://tanayprobo.github.io/cv-voronoi-stained-glass/
 
 ## Web (Full-Window)
 
-Open the deployment URL above in a modern browser. It runs client-side with zero external dependencies and supports live camera (`Camera` / `Flip` / `Mirror`), image or video upload (or drag-and-drop), A/B split comparison, PNG snapshots, and WebM recording.
+Open the deployment URL above in a modern browser. Runs client-side with zero external dependencies using live camera (`Camera` / `Flip` / `Mirror`), image/video upload (or drag-and-drop), or a built-in domain-matched physics simulation (`Sim`).
 
 - `H`: Toggle HUD visibility
 - `Space`: Hold to compare raw input
@@ -29,7 +29,7 @@ Options:
 ```bash
 python main.py --fullscreen
 python main.py --input path/to/video_or_image
-python main.py --demo --save-frame output.png --max-frames 30
+python main.py --sim --save-frame output.png --max-frames 30
 ```
 
 CLI controls:
