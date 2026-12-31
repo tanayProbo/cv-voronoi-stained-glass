@@ -19,13 +19,18 @@ def _make_demo_frame(t: int, w: int = 640, h: int = 480) -> np.ndarray:
 
 
 def _open_source(args):
+    import os
     if args.demo:
         return None, None
     if args.input:
+        if not os.path.exists(args.input):
+            raise FileNotFoundError(f"Input path not found: {args.input}")
         img = cv2.imread(args.input)
         if img is not None:
             return None, img
         cap = cv2.VideoCapture(args.input)
+        if not cap.isOpened():
+            raise RuntimeError(f"Failed to open video input: {args.input}")
         return cap, None
     cap = cv2.VideoCapture(args.camera)
     return cap, None
